@@ -1,0 +1,92 @@
+import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
+import "./globals.css";
+import { SITE } from "@/lib/site";
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: ["300", "400", "500", "600"],
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name} | Fresh Seafood in Chennai`,
+    template: `%s | ${SITE.name}`,
+  },
+  description: SITE.description,
+  keywords: [
+    "Annai Fish Stall",
+    "fresh fish Chennai",
+    "seafood Chennai",
+    "fish stall Chennai",
+    "prawns Chennai",
+    "crab Chennai",
+    "Mahendran",
+  ],
+  openGraph: {
+    title: `${SITE.name} | Fresh Seafood in Chennai`,
+    description: SITE.description,
+    url: SITE.url,
+    siteName: SITE.name,
+    locale: "en_IN",
+    type: "website",
+    images: ["/assets/fish-animation/backgrounds/hero.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} | Fresh Seafood in Chennai`,
+    description: SITE.description,
+    images: ["/assets/fish-animation/backgrounds/hero.png"],
+  },
+  icons: {
+    icon: "/assets/brand/logo.jpeg",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SeafoodRestaurant",
+  "@id": `${SITE.url}/#business`,
+  name: SITE.name,
+  founder: {
+    "@type": "Person",
+    name: SITE.founder,
+  },
+  telephone: SITE.phoneHref.replace("tel:", ""),
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Chennai",
+    addressRegion: "Tamil Nadu",
+    addressCountry: "IN",
+  },
+  image: `${SITE.url}/assets/fish-animation/backgrounds/hero.png`,
+  url: SITE.url,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-ivory text-ink">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        {children}
+      </body>
+    </html>
+  );
+}
