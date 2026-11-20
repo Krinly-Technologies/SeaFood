@@ -28,8 +28,8 @@ const STEPS = [
     index: "03",
     title: "Carried to your table",
     body: "From the coast to the stall to your kitchen  seafood that keeps its freshness the whole way.",
-    image: null,
-    alt: "",
+    image: "/assets/stock/fish-served.png",
+    alt: "Freshly prepared seafood served and ready at the table",
     credit: null,
   },
 ] as const;

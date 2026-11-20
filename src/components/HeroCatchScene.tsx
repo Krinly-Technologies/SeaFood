@@ -234,9 +234,9 @@ export default function HeroCatchScene() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.5 }}
         >
-          <span className="text-[10px] uppercase tracking-[0.3em]">
+          {/* <span className="text-[10px] uppercase tracking-[0.3em]">
             Scroll
-          </span>
+          </span> */}
           <motion.span
             animate={{ y: [0, 6, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
