@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Search } from "lucide-react";
 
@@ -11,6 +12,7 @@ import ProductCard from "@/components/storefront/ProductCard";
 import TrustBadges from "@/components/storefront/TrustBadges";
 import WhatsAppButton from "@/components/storefront/WhatsAppButton";
 import { EmptyState } from "@/components/ui/surfaces";
+import { resolveStorefrontImage } from "@/lib/format";
 import { listActiveBanners, listCollectionWithProducts } from "@/lib/services/merchandising";
 import { listStorefrontCategories, listStorefrontProducts } from "@/lib/services/storefront";
 import { SITE } from "@/lib/site";
@@ -83,12 +85,23 @@ export default async function ShopPage({
               <Link
                 key={category.id}
                 href={`/shop?category=${category.slug}`}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                className={`flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium transition ${
                   categorySlug === category.slug
                     ? "bg-ink text-ivory"
                     : "bg-ink/5 text-ink/70 hover:bg-ink/10"
                 }`}
               >
+                {category.image_path && (
+                  <span className="relative size-6 shrink-0 overflow-hidden rounded-full bg-ink/10">
+                    <Image
+                      src={resolveStorefrontImage(category.image_path)}
+                      alt=""
+                      fill
+                      sizes="24px"
+                      className="object-cover"
+                    />
+                  </span>
+                )}
                 {category.name_en}
               </Link>
             ))}
