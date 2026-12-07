@@ -1,0 +1,109 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Scissors } from "lucide-react";
+
+import { Badge } from "@/components/ui/surfaces";
+import { formatGrams, formatPaiseShort, publicImageUrl, resolveStorefrontImage } from "@/lib/format";
+
+// A structural subset, not the full StorefrontProduct/RelatedProduct type: the
+// "related products" rail fetches fewer columns than the main grid, and this
+// is all either one actually renders. Weight range and cutting-option count
+// are optional — not every caller's query selects them.
+export type ProductCardData = {
+  id: string;
+  slug: string;
+  name_en: string;
+  name_ta: string | null;
+  net_weight_min_g?: number | null;
+  net_weight_max_g?: number | null;
+  categories?: { image_path: string | null } | null;
+  product_variants: {
+    price_paise: number;
+    is_active: boolean;
+    is_sellable: boolean;
+  }[];
+  product_images: { storage_path: string; alt_text: string | null; is_primary: boolean }[];
+  product_cutting_options?: { cutting_option_id: string }[];
+};
+
+export default function ProductCard({ product }: { product: ProductCardData }) {
+  const activeVariants = product.product_variants.filter((v) => v.is_active);
+  const cheapest = activeVariants.reduce<typeof activeVariants[number] | null>(
+    (min, v) => (min === null || v.price_paise < min.price_paise ? v : min),
+    null,
+  );
+  const inStock = activeVariants.some((v) => v.is_sellable);
+  const primaryImage =
+    product.product_images.find((img) => img.is_primary) ?? product.product_images[0];
+  // No per-product photo yet (product_images is empty until an admin uploads
+  // one in /admin/catalogue) falls back to the category's own photo rather
+  // than a blank placeholder box — a real, brand-shot image beats grey text.
+  const categoryImagePath = product.categories?.image_path;
+  const cutCount = product.product_cutting_options?.length ?? 0;
+
+  return (
+    <Link
+      href={`/shop/${product.slug}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-surface transition hover:border-ink/25 hover:shadow-md"
+    >
+      <div className="relative aspect-square w-full overflow-hidden bg-ink/5">
+        {primaryImage ? (
+          <Image
+            src={publicImageUrl(primaryImage.storage_path)}
+            alt={primaryImage.alt_text ?? product.name_en}
+            fill
+            sizes="(min-width: 768px) 25vw, 50vw"
+            className="object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : categoryImagePath ? (
+          <>
+            <Image
+              src={resolveStorefrontImage(categoryImagePath)}
+              alt={product.name_en}
+              fill
+              sizes="(min-width: 768px) 25vw, 50vw"
+              className="object-cover opacity-90 transition duration-300 group-hover:scale-105 group-hover:opacity-100"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-ink/0 to-transparent" />
+          </>
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-ink/30">
+            {product.name_en}
+          </div>
+        )}
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1">
+          {inStock && <Badge tone="success">Fresh today</Badge>}
+          {cutCount > 0 && (
+            <Badge tone="accent">
+              <Scissors className="size-3" />
+              {cutCount} cut{cutCount > 1 ? "s" : ""}
+            </Badge>
+          )}
+        </div>
+        {!inStock && (
+          <div className="absolute inset-x-0 bottom-0 bg-ink/80 py-1 text-center text-xs font-medium text-ivory">
+            Sold out today
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3.5">
+        <p className="font-display text-base text-ink">{product.name_en}</p>
+        {product.name_ta && <p className="text-xs text-ink/50">{product.name_ta}</p>}
+        {product.net_weight_min_g && product.net_weight_max_g && (
+          <p className="text-xs text-ink/50">
+            {formatGrams(product.net_weight_min_g)}–{formatGrams(product.net_weight_max_g)} net
+          </p>
+        )}
+        <div className="mt-auto flex items-center justify-between pt-2">
+          {cheapest ? (
+            <span className="text-sm font-semibold text-ink">
+              From {formatPaiseShort(cheapest.price_paise)}
+            </span>
+          ) : (
+            <span className="text-sm text-ink/50">Unavailable</span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+}

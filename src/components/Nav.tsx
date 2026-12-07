@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, ShoppingBag, X } from "lucide-react";
 import { NAV_LINKS, SITE } from "@/lib/site";
 
 export default function Nav() {
@@ -71,6 +71,13 @@ export default function Nav() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/shop"
+            className="hidden items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-gold/85 sm:inline-flex"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" strokeWidth={2} />
+            Order Online
+          </Link>
           <a
             href={SITE.phoneHref}
             className="hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-ink-soft sm:inline-flex"
@@ -116,6 +123,16 @@ export default function Nav() {
                 </li>
               ))}
               <li className="mt-2">
+                <Link
+                  href="/shop"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-base font-medium text-ink"
+                >
+                  <ShoppingBag className="h-4 w-4" strokeWidth={2} />
+                  Order Online
+                </Link>
+              </li>
+              <li>
                 <a
                   href={SITE.phoneHref}
                   className="flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-base font-medium text-ivory"

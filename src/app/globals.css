@@ -6,6 +6,24 @@
   --ivory: #f8f5ee;
   --ivory-dim: #efe9db;
   --gold: #b68a3b;
+
+  /* Admin portal surfaces. Neutral by design — the brand teal appears only as an
+     accent on primary actions and active navigation, so data stays legible. */
+  --surface: #ffffff;
+  --surface-muted: #f7f8f9;
+  --surface-sunken: #eef1f2;
+  --line: #e2e6e8;
+  --line-strong: #cfd6d9;
+  --text-strong: #0f1b1f;
+  --text-muted: #5c6b70;
+  --text-faint: #8b979b;
+
+  --success: #1f7a4d;
+  --success-soft: #e7f4ed;
+  --warning: #9a6512;
+  --warning-soft: #fdf3e2;
+  --danger: #a32b24;
+  --danger-soft: #fceceb;
 }
 
 @theme inline {
@@ -14,8 +32,30 @@
   --color-ivory: var(--ivory);
   --color-ivory-dim: var(--ivory-dim);
   --color-gold: var(--gold);
+
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text-strong: var(--text-strong);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
+}
+
+/* Tabular figures keep money and weight columns aligned down an admin table. */
+.numeric {
+  font-variant-numeric: tabular-nums;
 }
 
 html {
@@ -24,7 +64,17 @@ html {
 }
 
 body {
-  background: var(--ivory);
+  /* The site's primary background texture: a tiled seafood line-art motif,
+     washed with a near-opaque ivory layer so every page's text stays fully
+     legible over it — a decorative watermark, not a loud pattern. */
+  background-color: var(--ivory);
+  background-image:
+    linear-gradient(rgba(248, 245, 238, 0.93), rgba(248, 245, 238, 0.93)),
+    url("/assets/textures/seafood-pattern.webp");
+  background-repeat: repeat;
+  background-size:
+    auto,
+    480px 480px;
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   overscroll-behavior-y: none;

@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { CATEGORIES } from "@/lib/site";
+
+import { resolveStorefrontImage } from "@/lib/format";
+import type { StorefrontCategory } from "@/lib/services/storefront";
 
 const container = {
   hidden: {},
@@ -21,7 +23,9 @@ const item = {
   },
 };
 
-export default function ExploreCatch() {
+export default function ExploreCatch({ categories }: { categories: StorefrontCategory[] }) {
+  if (categories.length === 0) return null;
+
   return (
     <section
       id="catch"
@@ -42,8 +46,8 @@ export default function ExploreCatch() {
             Explore the fresh catch
           </h2>
           <p className="max-w-md text-sm text-ink-soft sm:text-base">
-            Four kinds of fresh from the Chennai coast  chosen, cleaned, and
-            handed over by Annai Fish Stall.
+            Fresh from the Chennai coast — chosen, cleaned, and handed over by
+            Annai Fish Stall.
           </p>
         </motion.div>
 
@@ -54,32 +58,36 @@ export default function ExploreCatch() {
           viewport={{ once: true, amount: 0.2 }}
           className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
         >
-          {CATEGORIES.map((cat, i) => (
+          {categories.map((cat, i) => (
             <motion.a
               key={cat.id}
-              href="#gallery"
+              href={`/shop?category=${cat.slug}`}
               variants={item}
               whileHover={{ y: -6 }}
               whileTap={{ scale: 0.97 }}
               className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-ink-soft/5 ring-1 ring-ink/5"
             >
-              <Image
-                src={cat.image}
-                alt={cat.name}
-                fill
-                sizes="(max-width: 640px) 46vw, (max-width: 1024px) 22vw, 320px"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                priority={i < 2}
-              />
+              {cat.image_path && (
+                <Image
+                  src={resolveStorefrontImage(cat.image_path)}
+                  alt={cat.name_en}
+                  fill
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 22vw, 320px"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                  priority={i < 2}
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/5 to-transparent" />
               <div className="relative flex items-end justify-between gap-2 p-4 sm:p-5">
                 <div>
                   <h3 className="font-display text-xl font-medium text-ivory sm:text-2xl">
-                    {cat.name}
+                    {cat.name_en}
                   </h3>
-                  <p className="mt-1 hidden text-xs text-ivory/75 sm:block">
-                    {cat.tagline}
-                  </p>
+                  {cat.description && (
+                    <p className="mt-1 hidden text-xs text-ivory/75 sm:block">
+                      {cat.description}
+                    </p>
+                  )}
                 </div>
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ivory/15 text-ivory ring-1 ring-ivory/30 transition-transform duration-500 group-hover:rotate-45">
                   <ArrowUpRight className="h-4 w-4" strokeWidth={2} />

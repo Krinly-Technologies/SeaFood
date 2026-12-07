@@ -5,7 +5,8 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Phone } from "lucide-react";
+import Link from "next/link";
+import { Phone, ShoppingBag } from "lucide-react";
 import MagneticButton from "@/components/MagneticButton";
 import { SITE } from "@/lib/site";
 
@@ -82,14 +83,23 @@ export default function FinalCTA() {
           have your catch ready.
         </p>
 
-        <MagneticButton
-          href={SITE.phoneHref}
-          ariaLabel={`Call Annai Fish Stall at ${SITE.phoneDisplay}`}
-          className="mt-9 inline-flex items-center gap-3 rounded-full bg-gold px-8 py-4 text-base font-medium text-ink shadow-[0_18px_40px_rgba(182,138,59,0.35)] transition-colors hover:bg-ivory"
-        >
-          <Phone className="h-5 w-5" strokeWidth={2} />
-          Call Now &mdash; {SITE.phoneDisplay}
-        </MagneticButton>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-3 rounded-full bg-gold px-8 py-4 text-base font-medium text-ink shadow-[0_18px_40px_rgba(182,138,59,0.35)] transition-colors hover:bg-ivory"
+          >
+            <ShoppingBag className="h-5 w-5" strokeWidth={2} />
+            Order Online
+          </Link>
+          <MagneticButton
+            href={SITE.phoneHref}
+            ariaLabel={`Call Annai Fish Stall at ${SITE.phoneDisplay}`}
+            className="inline-flex items-center gap-3 rounded-full border border-ivory/40 px-8 py-4 text-base font-medium text-ivory transition-colors hover:bg-ivory/10"
+          >
+            <Phone className="h-5 w-5" strokeWidth={2} />
+            Call Now &mdash; {SITE.phoneDisplay}
+          </MagneticButton>
+        </div>
 
         <span className="mt-5 text-xs uppercase tracking-[0.3em] text-ivory/60">
           {SITE.location}

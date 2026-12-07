@@ -2,8 +2,9 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "motion/react";
-import { ChevronDown, Fish as FishIcon } from "lucide-react";
+import { ChevronDown, Fish as FishIcon, ShoppingBag } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -229,7 +230,22 @@ export default function HeroCatchScene() {
         </motion.p>
 
         <motion.div
-          className="mt-10 flex flex-col items-center gap-1 text-ivory/80 drop-shadow-[0_1px_6px_rgba(16,60,70,0.4)] sm:mt-14"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.34, ease: "easeOut" }}
+          className="pointer-events-auto mt-7"
+        >
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-2.5 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold tracking-wide text-ink shadow-[0_18px_40px_rgba(182,138,59,0.4)] transition-transform hover:scale-105 hover:bg-gold/90 sm:px-8 sm:py-4 sm:text-base"
+          >
+            <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />
+            Order Online Now
+          </Link>
+        </motion.div>
+
+        <motion.div
+          className="mt-6 flex flex-col items-center gap-1 text-ivory/80 drop-shadow-[0_1px_6px_rgba(16,60,70,0.4)] sm:mt-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.5 }}

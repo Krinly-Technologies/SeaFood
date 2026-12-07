@@ -18,37 +18,3 @@ export const NAV_LINKS = [
   { label: "Why Annai", href: "#why" },
   { label: "Contact", href: "#contact" },
 ] as const;
-
-export type Category = {
-  id: string;
-  name: string;
-  tagline: string;
-  image: string;
-};
-
-export const CATEGORIES: Category[] = [
-  {
-    id: "fish",
-    name: "Fish",
-    tagline: "Seer, pomfret & the day's whole catch",
-    image: "/assets/categories/fish.jpg",
-  },
-  {
-    id: "prawns",
-    name: "Prawns",
-    tagline: "Hand-picked, firm-bodied prawns",
-    image: "/assets/categories/prawns.jpg",
-  },
-  {
-    id: "crab",
-    name: "Crab",
-    tagline: "Live-sourced mud crab, cleaned to order",
-    image: "/assets/categories/crab.jpg",
-  },
-  {
-    id: "other",
-    name: "Squid & More",
-    tagline: "Squid and the rest of the coastal catch",
-    image: "/assets/categories/other.jpg",
-  },
-];

@@ -1,0 +1,152 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import Footer from "@/components/Footer";
+import ShopNav from "@/components/storefront/ShopNav";
+import AddToCartSheet from "@/components/storefront/AddToCartSheet";
+import MobileBottomNav from "@/components/storefront/MobileBottomNav";
+import ProductCard from "@/components/storefront/ProductCard";
+import TrustBadges from "@/components/storefront/TrustBadges";
+import WhatsAppButton from "@/components/storefront/WhatsAppButton";
+import { formatGrams, publicImageUrl, resolveStorefrontImage } from "@/lib/format";
+import {
+  getStorefrontProduct,
+  listFrequentlyBoughtWith,
+  listRelatedProducts,
+} from "@/lib/services/storefront";
+import { SITE } from "@/lib/site";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/shop/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getStorefrontProduct(slug);
+  if (!product) return { title: "Product" };
+  return { title: product.name_en, description: product.description_en ?? undefined };
+}
+
+export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
+  const { slug } = await params;
+  const product = await getStorefrontProduct(slug);
+  if (!product) notFound();
+
+  const [related, frequentlyBoughtWith] = await Promise.all([
+    listRelatedProducts(product.category_id, product.id),
+    listFrequentlyBoughtWith(product.id),
+  ]);
+
+  const primaryImage =
+    product.product_images.find((img) => img.is_primary) ?? product.product_images[0];
+  // No per-product photo yet falls back to the category's own photo — see
+  // ProductCard's identical fallback, which this mirrors for the hero image.
+  const categoryImagePath = product.categories?.image_path;
+  const activeVariants = product.product_variants.filter((v) => v.is_active);
+  const cuttingOptions = product.product_cutting_options.map((pco) => ({
+    cutting_option_id: pco.cutting_option_id,
+    extra_charge_paise: pco.extra_charge_paise,
+    is_default: pco.is_default,
+    name_en: pco.cutting_options?.name_en ?? "Cut",
+    code: pco.cutting_options?.code ?? null,
+  }));
+
+  return (
+    <>
+      <ShopNav />
+      <main className="min-h-[70vh] bg-ivory pb-36 lg:pb-0">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+          <Link href="/shop" className="text-sm text-ink/60 hover:text-ink">
+            ← Today&apos;s Catch
+          </Link>
+
+          <div className="mt-4 grid gap-8 md:grid-cols-2">
+            <div className="relative aspect-square overflow-hidden rounded-2xl bg-ink/5">
+              {primaryImage ? (
+                <Image
+                  src={publicImageUrl(primaryImage.storage_path)}
+                  alt={primaryImage.alt_text ?? product.name_en}
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-cover"
+                  priority
+                />
+              ) : categoryImagePath ? (
+                <Image
+                  src={resolveStorefrontImage(categoryImagePath)}
+                  alt={product.name_en}
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-cover"
+                  priority
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-ink/30">
+                  {product.name_en}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h1 className="font-display text-3xl text-ink">{product.name_en}</h1>
+              {product.name_ta && <p className="mt-1 text-base text-ink/50">{product.name_ta}</p>}
+              {product.description_en && (
+                <p className="mt-3 text-sm leading-relaxed text-ink/70">{product.description_en}</p>
+              )}
+
+              {product.net_weight_min_g && product.net_weight_max_g && (
+                <p className="mt-2 text-xs text-ink/50">
+                  Estimated net (edible) yield: {formatGrams(product.net_weight_min_g)}–
+                  {formatGrams(product.net_weight_max_g)} per kg, cleaned — gross weight is what you
+                  pay for; cleaning removes scales, gills and innards.
+                </p>
+              )}
+
+              <div className="mt-6 border-t border-ink/10 pt-6">
+                <AddToCartSheet
+                  productId={product.id}
+                  slug={product.slug}
+                  nameEn={product.name_en}
+                  nameTa={product.name_ta}
+                  variants={activeVariants}
+                  cuttingOptions={cuttingOptions}
+                  imagePath={primaryImage?.storage_path ?? null}
+                  isCombo={product.is_combo}
+                />
+              </div>
+
+              <div className="mt-6 hidden lg:block">
+                <TrustBadges />
+              </div>
+            </div>
+          </div>
+
+          {frequentlyBoughtWith.length > 0 && (
+            <div className="mt-14">
+              <h2 className="font-display text-xl text-ink">Frequently bought together</h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {frequentlyBoughtWith.map((item) => (
+                  <ProductCard key={item.id} product={item} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {related.length > 0 && (
+            <div className="mt-14">
+              <h2 className="font-display text-xl text-ink">You may also like</h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {related.map((item) => (
+                  <ProductCard key={item.id} product={item} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+      <MobileBottomNav />
+      <WhatsAppButton phone={SITE.phoneHref.replace("tel:", "")} />
+    </>
+  );
+}

@@ -1,0 +1,69 @@
+name: CI
+
+# No external services here beyond the Supabase CLI's own Docker images, which
+# it pulls itself — nothing in this workflow needs secrets, and it never
+# touches a hosted Supabase project. That is deliberate: Phase 1 has zero
+# required paid dependencies, and CI should prove that by never asking for one.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start local Supabase (Postgres + PostGIS, Auth, Storage)
+        run: npx supabase start
+
+      - name: Apply migrations and synthetic seed data
+        run: npx supabase db reset
+
+      - name: Write .env.local from the running stack
+        run: npm run env:local
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Integration tests against real local Postgres
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end smoke tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Stop local Supabase
+        if: always()
+        run: npx supabase stop
