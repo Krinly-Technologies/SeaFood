@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import Image from "next/image";
 
 import { SubmitButton } from "@/components/admin/ActionForm";
+import MerchandisingImageUploader from "@/components/admin/MerchandisingImageUploader";
 import { Field, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/surfaces";
 import {
@@ -13,7 +15,7 @@ import {
   saveProductCuttingOption,
   saveVariant,
 } from "@/lib/actions/catalogue";
-import { paiseToRupees } from "@/lib/format";
+import { paiseToRupees, resolveStorefrontImage } from "@/lib/format";
 
 // Amounts are stored in paise and edited in rupees; the schemas convert back.
 const rupees = (paise: number | null | undefined) =>
@@ -62,10 +64,12 @@ export function CategoryForm({
   };
 }) {
   const [state, formAction] = useActionState(saveCategory, undefined);
+  const [imagePath, setImagePath] = useState(initial?.image_path ?? "");
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
       {initial && <input type="hidden" name="id" value={initial.id} />}
+      <input type="hidden" name="image_path" value={imagePath} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name (English)" htmlFor="name_en" required errors={state?.fieldErrors?.name_en}>
@@ -91,14 +95,32 @@ export function CategoryForm({
         </Field>
       </div>
 
-      <Field
-        label="Image path"
-        htmlFor="image_path"
-        hint="A path under /public, e.g. /assets/categories/fish.jpg"
-        errors={state?.fieldErrors?.image_path}
-      >
-        <Input name="image_path" defaultValue={initial?.image_path ?? ""} />
-      </Field>
+      <div className="flex items-start gap-4">
+        {imagePath && (
+          <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg bg-surface-sunken">
+            <Image
+              src={resolveStorefrontImage(imagePath)}
+              alt=""
+              fill
+              sizes="80px"
+              className="object-cover"
+            />
+          </div>
+        )}
+        <div className="flex-1">
+          <MerchandisingImageUploader
+            kind="category"
+            label="Category photo"
+            hint="Recommended 800×1000, portrait. JPEG, PNG or WebP, up to 5 MB."
+            onUploaded={setImagePath}
+          />
+          {state?.fieldErrors?.image_path?.length ? (
+            <p className="mt-1 text-xs font-medium text-danger">
+              {state.fieldErrors.image_path.join(" ")}
+            </p>
+          ) : null}
+        </div>
+      </div>
 
       <Field label="Description" htmlFor="description" errors={state?.fieldErrors?.description}>
         <Textarea name="description" rows={2} defaultValue={initial?.description ?? ""} />
