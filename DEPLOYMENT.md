@@ -111,6 +111,24 @@ does this):
    email stays sandboxed on Supabase's own default sender until then, which
    is fine for a soft-launch but should not be considered production-ready
    messaging.
+4. **Supabase dashboard → Authentication → Hooks → Custom Access Token:**
+   enable it and point it at `public.custom_access_token_hook`. **This step
+   is easy to miss** — `supabase db push` creates the function and grants it
+   to `supabase_auth_admin` (see `20261202000200_identity.sql`), but it does
+   not and cannot flip this dashboard toggle; the function existing in the
+   database and GoTrue actually calling it on every token issuance are two
+   separate activations. Skipping this step is a confirmed real-world
+   failure mode: every session's JWT then carries no `app_role`/
+   `account_active` claim at all, and `src/proxy.ts`'s optimistic route
+   guard — seeing no claim — redirected a genuine admin straight back to the
+   public landing page after a correct sign-in, even though
+   `requireAdmin()` (`src/lib/auth/dal.ts`, the actual authorization
+   boundary) would have let them through just fine. `src/proxy.ts` now
+   defers to that real check instead of bouncing on a missing claim, so a
+   skipped hook no longer locks admins out — but the hook should still be
+   enabled, since without it every page does one extra `profiles` round
+   trip instead of trusting the JWT. Confirm it worked by signing in as a
+   real admin and checking that `/admin` loads directly (see §9).
 
 Then run the bootstrap script once:
 

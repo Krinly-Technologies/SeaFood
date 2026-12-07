@@ -179,10 +179,23 @@ stack it starts itself — no secrets, no hosted project required.
   running on the default ports. This project uses 544xx; check
   `supabase/config.jsonc` if you've changed it, or stop the other stack.
 - **Admin/rider login redirects to `/` after a seemingly successful
-  sign-in** — this exact regression happened once in development: it means
-  `custom_access_token_hook()` lost its `security definer` and is getting its
-  `profiles` lookup filtered to zero rows by RLS. See `CLAUDE.md` for the
-  explanation; `npm run test:e2e` catches it.
+  sign-in** — two known causes, both leaving the JWT's `app_role` claim
+  missing or wrong:
+  - In development, this once meant `custom_access_token_hook()` lost its
+    `security definer` and got its `profiles` lookup filtered to zero rows
+    by RLS. See `CLAUDE.md` for the explanation; `npm run test:e2e` and
+    `tests/auth-claims.test.ts` catch it.
+  - **On a freshly deployed hosted project, this instead usually means the
+    Custom Access Token Hook was never enabled in that project's own
+    Supabase dashboard** (Authentication → Hooks) — a one-time, per-project
+    dashboard toggle that `supabase db push` cannot set for you, separate
+    from the function and its grants existing in the database (see
+    `DEPLOYMENT.md` §3 step 4). `src/proxy.ts` now treats a missing
+    `app_role` claim as "unknown, defer to the real check" rather than
+    "definitely not an admin," so this no longer locks a real admin out —
+    but the hook should still be enabled, since without it every admin page
+    load does an extra `profiles` round trip instead of trusting the JWT.
+    `tests/proxy-role-guard.test.ts` covers the routing fix directly.
 - **Seed fails with a GoTrue "Database error querying schema" on sign-in
   after editing `auth.users` directly in seed data** — several `auth.users`
   token columns (`confirmation_token`, `recovery_token`,

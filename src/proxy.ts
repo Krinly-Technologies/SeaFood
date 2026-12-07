@@ -24,6 +24,25 @@ const ADMIN_LOGIN = "/admin/login";
 const RIDER_LOGIN = "/rider/login";
 const CUSTOMER_LOGIN = "/login";
 
+// A null role means the JWT carries no `app_role` claim at all — most likely
+// because the custom access token hook (supabase/config.jsonc's
+// auth.hook.custom_access_token, which must *also* be activated for the
+// hosted project's own Auth settings — `supabase db push` never does this)
+// did not run for this session's token, not because the signed-in user truly
+// lacks the role. Proxy is explicitly NOT the authorization boundary (see
+// the header comment above): requireRole()/requireAdmin() in
+// src/lib/auth/dal.ts re-read the real role from `profiles` on every request
+// and enforce it regardless of any claim here. So an unknown claim must
+// defer to that real check rather than fail closed — otherwise a missing or
+// disabled hook blocks every legitimate admin at the edge before the
+// authoritative check ever runs, which is exactly the "admin sign-in
+// redirects to the landing page" failure this guards against. A *known*,
+// different role (e.g. "customer") still gets redirected here, same as
+// before: that is a real signal, not a missing one.
+export function mayProceed(role: string | null, allowedRoles: readonly string[]): boolean {
+  return role === null || allowedRoles.includes(role);
+}
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -73,20 +92,22 @@ export async function proxy(request: NextRequest) {
     pathname === ADMIN_LOGIN || pathname === RIDER_LOGIN || pathname === CUSTOMER_LOGIN;
 
   // Already signed in and looking at a login page — go where they belong.
+  // role === null here is deliberately a no-op (falls through to render the
+  // requested login page) rather than a guess — see mayProceed's comment.
   if (isLoginRoute && signedIn) {
     if (role === "admin") return redirectTo("/admin");
     if (role === "delivery") return redirectTo("/rider");
-    return redirectTo("/account");
+    if (role === "customer") return redirectTo("/account");
   }
 
   if (pathname.startsWith("/admin") && pathname !== ADMIN_LOGIN) {
     if (!signedIn) return redirectTo(ADMIN_LOGIN, true);
-    if (role !== "admin") return redirectTo("/");
+    if (!mayProceed(role, ["admin"])) return redirectTo("/");
   }
 
   if (pathname.startsWith("/rider") && pathname !== RIDER_LOGIN) {
     if (!signedIn) return redirectTo(RIDER_LOGIN, true);
-    if (role !== "delivery" && role !== "admin") return redirectTo("/");
+    if (!mayProceed(role, ["delivery", "admin"])) return redirectTo("/");
   }
 
   if (pathname.startsWith("/account") && !signedIn) {
