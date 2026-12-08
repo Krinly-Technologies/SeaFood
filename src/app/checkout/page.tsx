@@ -5,7 +5,10 @@ import CheckoutFlow from "@/components/storefront/CheckoutFlow";
 import { requireRole } from "@/lib/auth/dal";
 import { listMyAddresses } from "@/lib/services/storefront";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = {
+  title: "Checkout",
+  robots: { index: false, follow: false },
+};
 
 export default async function CheckoutPage() {
   // Login is required only here, at checkout — not to browse or add to cart.

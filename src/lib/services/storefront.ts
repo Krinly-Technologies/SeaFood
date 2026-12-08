@@ -12,12 +12,27 @@ export async function listStorefrontCategories() {
 
   const { data, error } = await supabase
     .from("categories")
-    .select("id, slug, name_en, name_ta, description, image_path")
+    .select("id, slug, name_en, name_ta, description, image_path, meta_title, meta_description")
     .eq("is_active", true)
     .order("sort_order")
     .order("name_en");
 
   if (error) throw new Error(`Could not load categories: ${error.message}`);
+  return data;
+}
+
+// Single-category lookup for /shop/category/[slug]'s metadata and 404 handling.
+export async function getStorefrontCategory(slug: string) {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, slug, name_en, name_ta, description, image_path, meta_title, meta_description")
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (error) throw new Error(`Could not load the category: ${error.message}`);
   return data;
 }
 
@@ -102,6 +117,7 @@ export async function getStorefrontProduct(slug: string) {
     .from("products")
     .select(
       `id, slug, name_en, name_ta, description_en, description_ta,
+       meta_title, meta_description,
        gross_weight_g, net_weight_min_g, net_weight_max_g, category_id, is_combo,
        categories ( id, slug, name_en, image_path ),
        product_variants (
@@ -116,7 +132,13 @@ export async function getStorefrontProduct(slug: string) {
     )
     .eq("slug", slug)
     .eq("is_active", true)
-    .eq("is_available", true)
+    // Deliberately NOT filtered on is_available: a product temporarily taken
+    // off today's catch must keep resolving as a real page showing "sold out"
+    // (product_variants.is_sellable already drives that UI and the Offer
+    // JSON-LD's OutOfStock availability), not 404 — a 404 on every day the
+    // catch runs out would tank the page's ranking and SEO history for a
+    // purely transient, same-day state. is_active=false (a real catalogue
+    // removal) is the only condition that should 404 this route.
     .maybeSingle();
 
   if (error) throw new Error(`Could not load the product: ${error.message}`);
@@ -268,6 +290,9 @@ export async function listMyAddresses() {
 }
 
 export type StorefrontCategory = Awaited<ReturnType<typeof listStorefrontCategories>>[number];
+export type StorefrontCategoryDetail = NonNullable<
+  Awaited<ReturnType<typeof getStorefrontCategory>>
+>;
 export type StorefrontProduct = Awaited<ReturnType<typeof listStorefrontProducts>>[number];
 export type StorefrontProductDetail = NonNullable<
   Awaited<ReturnType<typeof getStorefrontProduct>>

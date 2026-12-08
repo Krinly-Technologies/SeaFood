@@ -93,7 +93,7 @@ export default function FinalCTA() {
           </Link>
           <MagneticButton
             href={SITE.phoneHref}
-            ariaLabel={`Call Annai Fish Stall at ${SITE.phoneDisplay}`}
+            ariaLabel={`Call ${SITE.name} at ${SITE.phoneDisplay}`}
             className="inline-flex items-center gap-3 rounded-full border border-ivory/40 px-8 py-4 text-base font-medium text-ivory transition-colors hover:bg-ivory/10"
           >
             <Phone className="h-5 w-5" strokeWidth={2} />

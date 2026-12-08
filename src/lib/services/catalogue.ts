@@ -10,7 +10,9 @@ export async function listCategories() {
 
   const { data, error } = await supabase
     .from("categories")
-    .select("id, slug, name_en, name_ta, description, image_path, sort_order, is_active")
+    .select(
+      "id, slug, name_en, name_ta, description, image_path, meta_title, meta_description, sort_order, is_active",
+    )
     .order("sort_order")
     .order("name_en");
 
@@ -81,6 +83,7 @@ export async function getProductDetail(productId: string) {
     .from("products")
     .select(
       `id, slug, name_en, name_ta, description_en, description_ta,
+       meta_title, meta_description,
        gross_weight_g, net_weight_min_g, net_weight_max_g,
        low_stock_threshold_g, sort_order, is_active, is_available, is_combo, category_id,
        categories ( id, name_en ),

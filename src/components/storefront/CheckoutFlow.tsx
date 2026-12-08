@@ -10,6 +10,8 @@ import SlotPicker, { type SlotOption } from "@/components/storefront/SlotPicker"
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/surfaces";
+import { beginCheckoutEvent, purchaseEvent } from "@/lib/analytics/ecommerce";
+import { hasTrackedPurchase, markPurchaseTracked, pushEvent } from "@/lib/analytics/track";
 import { checkCoupon, getSlotsForZone, placeCodOrder } from "@/lib/actions/checkout";
 import { cartSubtotalPaise, lineTotalPaise, useCartStore } from "@/lib/cart/store";
 import { formatGrams, formatPaiseShort } from "@/lib/format";
@@ -86,6 +88,14 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
     };
   }, [step, selected?.zoneId]);
 
+  useEffect(() => {
+    if (items.length === 0) return;
+    pushEvent(beginCheckoutEvent(items, cartSubtotalPaise(items) / 100));
+    // Fires once when the checkout page first has items to check out, not on
+    // every cart edit made while this page is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (items.length === 0) {
     return (
       <div className="rounded-xl border border-ink/10 bg-surface p-8 text-center">
@@ -141,6 +151,26 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
     if (!result.ok) {
       toast.error(result.message);
       return;
+    }
+
+    if (!hasTrackedPurchase(result.data.orderId)) {
+      pushEvent(
+        purchaseEvent({
+          orderId: result.data.orderId,
+          orderNumber: result.data.orderNumber,
+          valueRupees: result.data.totalPaise / 100,
+          shippingRupees: deliveryFee / 100,
+          discountRupees: discount / 100,
+          items: items.map((item) => ({
+            productId: item.productId,
+            name: item.nameEn,
+            variantLabel: item.variantLabel,
+            quantity: item.quantity,
+            linePaise: lineTotalPaise(item),
+          })),
+        }),
+      );
+      markPurchaseTracked(result.data.orderId);
     }
 
     clearCart();

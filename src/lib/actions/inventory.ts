@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/dal";
+import { canonicalUrl } from "@/lib/seo";
+import { notifyIndexNow } from "@/lib/services/indexnow";
 import { createClient } from "@/lib/supabase/server";
 import { toFormState, type FormState } from "@/lib/validation/common";
 import {
@@ -21,6 +24,28 @@ import { databaseErrorToFormState, formObject } from "./helpers";
 function revalidateInventory() {
   revalidatePath("/admin/inventory");
   revalidatePath("/admin");
+}
+
+/**
+ * Notifies IndexNow for every published/unpublished product's URL plus the
+ * sitemap, after a daily-catch publish toggle — a bulk "today's catch is
+ * live/sold out" run is exactly the "relevant bulk catalogue change" the
+ * IndexNow automation needs to cover, not just a single product edit.
+ *
+ * The slug lookup is awaited (it's one cheap, already-connected query), but
+ * the actual network call to IndexNow is handed to after() rather than fired
+ * with a bare `void` — on a serverless platform (Vercel) the function can be
+ * frozen the instant the response is sent, before an un-awaited promise gets
+ * a chance to run at all. after() is Next's own API for background work that
+ * must run after the response, exactly this case. It must never block or
+ * fail the admin's publish action either way, which after() also guarantees.
+ */
+async function notifyIndexNowForProducts(productIds: string[]) {
+  if (productIds.length === 0) return;
+  const supabase = await createClient();
+  const { data } = await supabase.from("products").select("slug").in("id", productIds);
+  const urls = (data ?? []).map((p) => canonicalUrl(`/shop/${p.slug}`));
+  after(() => notifyIndexNow([...urls, canonicalUrl("/sitemap.xml")]));
 }
 
 export async function receiveStock(_state: FormState, formData: FormData): Promise<FormState> {
@@ -141,6 +166,9 @@ export async function togglePublish(_state: FormState, formData: FormData): Prom
 
   revalidateInventory();
   revalidatePath("/admin/catalogue");
+  // Awaited only up to the cheap slug lookup; the actual network notify is
+  // deferred to after() inside the helper — see its comment.
+  await notifyIndexNowForProducts([parsed.data.product_id]);
 
   return {
     ok: true,
@@ -171,6 +199,7 @@ export async function publishSelected(
 
   revalidateInventory();
   revalidatePath("/admin/catalogue");
+  await notifyIndexNowForProducts(ids);
 
   return { ok: true, message: `Updated ${ids.length} product${ids.length === 1 ? "" : "s"}.` };
 }

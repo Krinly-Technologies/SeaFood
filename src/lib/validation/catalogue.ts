@@ -9,6 +9,8 @@ export const categoryInputSchema = z.object({
   name_ta: optionalText(80),
   description: optionalText(500),
   image_path: optionalText(300),
+  meta_title: optionalText(70),
+  meta_description: optionalText(160),
   sort_order: sortOrder,
   is_active: checkbox,
 });
@@ -22,6 +24,8 @@ export const productInputSchema = z
     name_ta: optionalText(120),
     description_en: optionalText(1000),
     description_ta: optionalText(1000),
+    meta_title: optionalText(70),
+    meta_description: optionalText(160),
     gross_weight_g: z.coerce.number().int().positive().max(100_000).optional(),
     net_weight_min_g: z.coerce.number().int().positive().max(100_000).optional(),
     net_weight_max_g: z.coerce.number().int().positive().max(100_000).optional(),

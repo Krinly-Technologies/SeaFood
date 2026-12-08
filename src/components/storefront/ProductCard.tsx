@@ -29,10 +29,13 @@ export type ProductCardData = {
 export default function ProductCard({
   product,
   theme = "light",
+  priority = false,
 }: {
   product: ProductCardData;
   /** "navy" is opt-in, used only by the /shop grid — see CLAUDE.md on preserving the marketing site. */
   theme?: "light" | "navy";
+  /** Set for the first few above-the-fold cards in a grid, to help LCP. */
+  priority?: boolean;
 }) {
   const activeVariants = product.product_variants.filter((v) => v.is_active);
   const cheapest = activeVariants.reduce<typeof activeVariants[number] | null>(
@@ -66,6 +69,7 @@ export default function ProductCard({
             fill
             sizes="(min-width: 768px) 25vw, 50vw"
             className="object-cover transition duration-300 group-hover:scale-105"
+            priority={priority}
           />
         ) : categoryImagePath ? (
           <>

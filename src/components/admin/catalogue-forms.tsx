@@ -59,6 +59,8 @@ export function CategoryForm({
     name_ta: string | null;
     description: string | null;
     image_path: string | null;
+    meta_title: string | null;
+    meta_description: string | null;
     sort_order: number;
     is_active: boolean;
   };
@@ -126,6 +128,28 @@ export function CategoryForm({
         <Textarea name="description" rows={2} defaultValue={initial?.description ?? ""} />
       </Field>
 
+      <fieldset className="space-y-3 rounded-lg border border-line p-4">
+        <legend className="px-1 text-xs font-semibold tracking-wide text-text-muted uppercase">
+          Search appearance (optional)
+        </legend>
+        <Field
+          label="Meta title"
+          htmlFor="meta_title"
+          hint="Shown as the page title in search results. Falls back to the English name. ~60 characters."
+          errors={state?.fieldErrors?.meta_title}
+        >
+          <Input name="meta_title" defaultValue={initial?.meta_title ?? ""} />
+        </Field>
+        <Field
+          label="Meta description"
+          htmlFor="meta_description"
+          hint="Shown under the title in search results. Falls back to the description above. ~155 characters."
+          errors={state?.fieldErrors?.meta_description}
+        >
+          <Textarea name="meta_description" rows={2} defaultValue={initial?.meta_description ?? ""} />
+        </Field>
+      </fieldset>
+
       <ActiveToggle defaultChecked={initial?.is_active ?? true} />
 
       {state?.message && <Notice tone={state.ok ? "success" : "danger"}>{state.message}</Notice>}
@@ -148,6 +172,8 @@ export function ProductForm({
     name_ta: string | null;
     description_en: string | null;
     description_ta: string | null;
+    meta_title: string | null;
+    meta_description: string | null;
     gross_weight_g: number | null;
     net_weight_min_g: number | null;
     net_weight_max_g: number | null;
@@ -291,6 +317,28 @@ export function ProductForm({
           lang="ta"
         />
       </Field>
+
+      <fieldset className="space-y-3 rounded-lg border border-line p-4">
+        <legend className="px-1 text-xs font-semibold tracking-wide text-text-muted uppercase">
+          Search appearance (optional)
+        </legend>
+        <Field
+          label="Meta title"
+          htmlFor="meta_title"
+          hint="Shown as the page title in search results. Falls back to the English name. ~60 characters."
+          errors={state?.fieldErrors?.meta_title}
+        >
+          <Input name="meta_title" defaultValue={initial?.meta_title ?? ""} />
+        </Field>
+        <Field
+          label="Meta description"
+          htmlFor="meta_description"
+          hint="Shown under the title in search results. Falls back to the English description. ~155 characters."
+          errors={state?.fieldErrors?.meta_description}
+        >
+          <Textarea name="meta_description" rows={2} defaultValue={initial?.meta_description ?? ""} />
+        </Field>
+      </fieldset>
 
       <div className="flex items-end gap-6">
         <Field label="Sort order" htmlFor="sort_order" errors={state?.fieldErrors?.sort_order}>

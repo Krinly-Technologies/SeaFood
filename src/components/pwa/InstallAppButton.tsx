@@ -26,11 +26,9 @@ export default function InstallAppButton({
   theme?: "light" | "navy";
 }) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
+  const [installed, setInstalled] = useState(() => (typeof window !== "undefined" && isStandalone()));
 
   useEffect(() => {
-    if (isStandalone()) setInstalled(true);
-
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);

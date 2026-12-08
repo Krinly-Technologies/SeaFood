@@ -106,10 +106,10 @@ export default function FounderStory() {
             {SITE.founder}
           </h2>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-ivory/80 sm:text-lg">
-            {SITE.founder} founded Annai Fish Stall in Chennai with a simple
-            idea: seafood should reach you the way it comes off the coast 
-            fresh, honestly handled, and sold by someone who knows the
-            catch.
+            {SITE.founder} founded {SITE.historicalName} in Chennai with a
+            simple idea: seafood should reach you the way it comes off the
+            coast  fresh, honestly handled, and sold by someone who knows
+            the catch. That stall is {SITE.name} today.
           </p>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-ivory/80 sm:text-lg">
             Every fish, prawn, and crab at the stall passes through his hands

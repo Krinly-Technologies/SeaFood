@@ -134,6 +134,8 @@ export type Database = {
           id: string;
           image_path: string | null;
           is_active: boolean;
+          meta_description: string | null;
+          meta_title: string | null;
           name_en: string;
           name_ta: string | null;
           slug: string;
@@ -147,6 +149,8 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           is_active?: boolean;
+          meta_description?: string | null;
+          meta_title?: string | null;
           name_en: string;
           name_ta?: string | null;
           slug: string;
@@ -159,6 +163,8 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           is_active?: boolean;
+          meta_description?: string | null;
+          meta_title?: string | null;
           name_en?: string;
           name_ta?: string | null;
           slug?: string;
@@ -1900,6 +1906,8 @@ export type Database = {
           is_available: boolean;
           is_combo: boolean;
           low_stock_threshold_g: number;
+          meta_description: string | null;
+          meta_title: string | null;
           name_en: string;
           name_ta: string | null;
           net_weight_max_g: number | null;
@@ -1920,6 +1928,8 @@ export type Database = {
           is_available?: boolean;
           is_combo?: boolean;
           low_stock_threshold_g?: number;
+          meta_description?: string | null;
+          meta_title?: string | null;
           name_en: string;
           name_ta?: string | null;
           net_weight_max_g?: number | null;
@@ -1939,6 +1949,8 @@ export type Database = {
           is_available?: boolean;
           is_combo?: boolean;
           low_stock_threshold_g?: number;
+          meta_description?: string | null;
+          meta_title?: string | null;
           name_en?: string;
           name_ta?: string | null;
           net_weight_max_g?: number | null;
@@ -3155,6 +3167,8 @@ export type Database = {
           is_available: boolean;
           is_combo: boolean;
           low_stock_threshold_g: number;
+          meta_description: string | null;
+          meta_title: string | null;
           name_en: string;
           name_ta: string | null;
           net_weight_max_g: number | null;

@@ -305,3 +305,71 @@ Load/security hardening pass, hosted Supabase migration (local Docker →
 Supabase cloud, same migrations), production Google OAuth + SMTP
 credentials, automated backup verification, monitoring/alerting, legal pages,
 launch checklist.
+
+## SEO & discoverability — code-complete, external config pending
+
+Not a new backend-capability phase — an additive pass over the existing
+storefront. See [`SEO_SETUP.md`](./SEO_SETUP.md) for the full external
+checklist and 90-day keyword strategy.
+
+**Done:**
+- [x] Dynamic, database-driven `sitemap.ts`/`robots.ts` — every active
+      category and active+available product appears automatically with a
+      real `lastModified`; the transactional/admin surface is disallowed in
+      robots.txt as well as per-page `noindex`.
+- [x] Dedicated, crawlable category landing pages (`/shop/category/[slug]`)
+      replacing query-string-only category browsing; filtered search results
+      (`/shop?q=`) are explicitly `noindex`'d as thin/duplicate content.
+- [x] Product JSON-LD (`Product`/`Offer`, real price and live stock-derived
+      availability), `BreadcrumbList` JSON-LD and a visible breadcrumb trail
+      on product and category pages; root-layout `Organization`/`WebSite`
+      (with a real site-search `SearchAction`)/`Store` JSON-LD replacing the
+      previous, semantically-wrong `SeafoodRestaurant` type.
+- [x] Optional admin-editable `meta_title`/`meta_description` overrides on
+      products and categories (`20261208000100_catalogue_seo.sql`), with a
+      content fallback when unset — never a required field.
+- [x] `/checkout` gained the `noindex` directive every other gated route
+      already had.
+- [x] GA4/GTM ecommerce event tracking (`view_item`/`add_to_cart`/
+      `begin_checkout`/`purchase`), consent-gated (Google Consent Mode v2,
+      default "denied") and PII-free — inert until `NEXT_PUBLIC_GTM_ID`/
+      `NEXT_PUBLIC_GA4_MEASUREMENT_ID` is set.
+- [x] IndexNow automation — `saveProduct`/`saveCategory` notify per-URL on
+      every active save, plus a `npm run seo:notify-indexnow` script for a
+      deploy hook — inert until `INDEXNOW_KEY` is set.
+- [x] Google Merchant Center-compatible product feed at
+      `/api/feeds/google-merchant`, live now, no fabricated GTIN/MPN/brand.
+- [x] Configurable Google/Bing site-verification meta tags
+      (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`/`NEXT_PUBLIC_BING_SITE_VERIFICATION`).
+- [x] Robots fix: the search-exclusion pattern now matches `q` in any query
+      position, not just first; `/shop?category=x` canonicalizes onto
+      `/shop/category/x` instead of the generic `/shop`.
+- [x] Brand/domain move: `SITE.name` is "Annai Fish World" (matching the PWA
+      manifest), `SITE.historicalName` "Annai Fish Stall" preserved as
+      `alternateName` and in founder-story copy, domain moved to
+      `https://annaifishworld.com`, real street address/pincode added to
+      `localBusinessJsonLd()`. Zero remaining `annaifishstall.com` references
+      in code.
+- [x] New `/delivery-areas` page — real address/hours/zones pulled live from
+      `store_profile`/`store_hours`/`delivery_zones` via existing
+      `lib/services/delivery.ts` functions, with `Store` JSON-LD enriched
+      with real `geo`/`openingHoursSpecification` once an admin sets them.
+- [x] Temporarily out-of-stock products no longer 404 or drop out of the
+      sitemap (`getStorefrontProduct`/`sitemap.ts` now filter only on
+      `is_active`, not `is_available`) — a real, repeating indexability bug
+      for daily-catch seafood.
+- [x] IndexNow extended to unpublish, slug renames (notifies both old and
+      new URL), and the bulk daily-catch publish/unpublish actions.
+- [x] Preview-domain indexing prevention — `robots.ts` disallows everything
+      when `VERCEL_ENV !== "production"`.
+- [x] GA4/GTM excluded from `/admin/*`/`/rider/*` at the script-tag level
+      (`AnalyticsGate.tsx`), not just at the event level.
+- [x] `payment_method: "cod"` on the GA4 `purchase` event, documenting that
+      it means "order placed," not "cash collected."
+
+**Still needs a real external account/credential before it does anything —
+see `SEO_SETUP.md` section 2 for the exact steps (no further code changes
+needed for any of these):** Search Console/Bing Webmaster verification and
+sitemap submission, generating and setting an `INDEXNOW_KEY`, setting a
+GTM/GA4 ID, and registering the Merchant Center feed URL once that account
+exists.

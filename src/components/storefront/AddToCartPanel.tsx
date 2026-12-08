@@ -6,7 +6,9 @@ import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/lib/cart/store";
+import { addToCartEvent } from "@/lib/analytics/ecommerce";
+import { pushEvent } from "@/lib/analytics/track";
+import { useCartStore, type CartItem } from "@/lib/cart/store";
 import { cuttingOptionImage, formatGrams, formatPaiseShort } from "@/lib/format";
 
 type Variant = {
@@ -68,25 +70,25 @@ export default function AddToCartPanel({
   function handleAdd() {
     if (!variant || !canAdd) return;
 
-    addItem(
-      {
-        variantId: variant.id,
-        productId,
-        productSlug: slug,
-        nameEn,
-        nameTa,
-        variantLabel: variant.label,
-        packWeightG: variant.pack_weight_g,
-        unitPricePaise: variant.price_paise,
-        cleaningChargePaise: variant.cleaning_charge_paise,
-        cuttingOptionId: cutting?.cutting_option_id ?? null,
-        cuttingName: cutting?.name_en ?? null,
-        cuttingChargePaise: cutting?.extra_charge_paise ?? 0,
-        imagePath,
-        maxQuantity,
-      },
-      quantity,
-    );
+    const item: Omit<CartItem, "quantity"> = {
+      variantId: variant.id,
+      productId,
+      productSlug: slug,
+      nameEn,
+      nameTa,
+      variantLabel: variant.label,
+      packWeightG: variant.pack_weight_g,
+      unitPricePaise: variant.price_paise,
+      cleaningChargePaise: variant.cleaning_charge_paise,
+      cuttingOptionId: cutting?.cutting_option_id ?? null,
+      cuttingName: cutting?.name_en ?? null,
+      cuttingChargePaise: cutting?.extra_charge_paise ?? 0,
+      imagePath,
+      maxQuantity,
+    };
+
+    addItem(item, quantity);
+    pushEvent(addToCartEvent({ ...item, quantity }));
     toast.success(`Added ${quantity} × ${variant.label} to cart`);
     setQuantity(1);
   }

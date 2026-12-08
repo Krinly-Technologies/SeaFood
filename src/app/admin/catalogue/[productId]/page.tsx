@@ -426,6 +426,8 @@ export default async function ProductDetailPage({
                 name_ta: product.name_ta,
                 description_en: product.description_en,
                 description_ta: product.description_ta,
+                meta_title: product.meta_title,
+                meta_description: product.meta_description,
                 gross_weight_g: product.gross_weight_g,
                 net_weight_min_g: product.net_weight_min_g,
                 net_weight_max_g: product.net_weight_max_g,

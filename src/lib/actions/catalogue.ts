@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/dal";
+import { canonicalUrl } from "@/lib/seo";
+import { notifyIndexNow } from "@/lib/services/indexnow";
 import { createClient } from "@/lib/supabase/server";
 import { toFormState, type FormState } from "@/lib/validation/common";
 import {
@@ -27,6 +30,13 @@ export async function saveCategory(_state: FormState, formData: FormData): Promi
   const { id, ...values } = parsed.data;
   const supabase = await createClient();
 
+  // Read the pre-update slug so a rename notifies IndexNow about the URL
+  // that's disappearing, not just the one replacing it — otherwise the old
+  // URL would sit in Bing's index as a 404 until its next organic crawl.
+  const previousSlug = id
+    ? (await supabase.from("categories").select("slug").eq("id", id).maybeSingle()).data?.slug
+    : null;
+
   const { error } = id
     ? await supabase.from("categories").update(values).eq("id", id)
     : await supabase.from("categories").insert(values);
@@ -34,6 +44,21 @@ export async function saveCategory(_state: FormState, formData: FormData): Promi
   if (error) return databaseErrorToFormState(error, "saveCategory");
 
   revalidatePath("/admin/catalogue");
+  // Best-effort and never awaited for the response: a slow/unreachable
+  // IndexNow endpoint must not add latency to an admin save. Notified on
+  // every save regardless of is_active — unpublishing is as real a content
+  // change as publishing, and IndexNow's own notification covers removals.
+  // Wrapped in after() rather than a bare `void` call: on a serverless
+  // platform (Vercel) the function's execution can be frozen the instant the
+  // response is sent, before an un-awaited promise gets a chance to run —
+  // after() is Next's own API for exactly this, extending execution past the
+  // response specifically to let background work like this complete.
+  const urls = [canonicalUrl(`/shop/category/${values.slug}`), canonicalUrl("/sitemap.xml")];
+  if (previousSlug && previousSlug !== values.slug) {
+    urls.push(canonicalUrl(`/shop/category/${previousSlug}`));
+  }
+  after(() => notifyIndexNow(urls));
+
   return { ok: true, message: id ? "Category updated." : "Category created." };
 }
 
@@ -46,6 +71,11 @@ export async function saveProduct(_state: FormState, formData: FormData): Promis
   const { id, ...values } = parsed.data;
   const supabase = await createClient();
 
+  // See saveCategory's identical comment: notify the old URL on a rename too.
+  const previousSlug = id
+    ? (await supabase.from("products").select("slug").eq("id", id).maybeSingle()).data?.slug
+    : null;
+
   const { error } = id
     ? await supabase.from("products").update(values).eq("id", id)
     : await supabase.from("products").insert(values);
@@ -55,6 +85,16 @@ export async function saveProduct(_state: FormState, formData: FormData): Promis
   revalidatePath("/admin/catalogue");
   revalidatePath("/admin/inventory");
   if (id) revalidatePath(`/admin/catalogue/${id}`);
+
+  // Notified on every save regardless of is_active — see saveCategory's
+  // comment (both the "unpublish counts too" and the after()/Vercel one).
+  // is_available (separate from is_active, toggled from the daily-catch
+  // screen) is handled by togglePublish/publishSelected in actions/inventory.ts.
+  const urls = [canonicalUrl(`/shop/${values.slug}`), canonicalUrl("/sitemap.xml")];
+  if (previousSlug && previousSlug !== values.slug) {
+    urls.push(canonicalUrl(`/shop/${previousSlug}`));
+  }
+  after(() => notifyIndexNow(urls));
 
   return { ok: true, message: id ? "Product updated." : "Product created." };
 }

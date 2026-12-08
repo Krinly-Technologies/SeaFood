@@ -17,6 +17,7 @@
     "db:backup": "tsx scripts/backup.ts",
     "env:local": "tsx scripts/write-env-local.ts",
     "provision": "tsx scripts/provision-account.ts",
+    "seo:notify-indexnow": "tsx scripts/notify-indexnow.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -67,5 +68,8 @@
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "vite": "7.3.8"
   }
 }

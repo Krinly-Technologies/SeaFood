@@ -10,7 +10,7 @@ export default function Footer() {
           <div className="flex items-start gap-3">
             <Image
               src="/assets/brand/logo.jpeg"
-              alt="Annai Fish Stall logo"
+              alt={`${SITE.name} logo`}
               width={48}
               height={48}
               className="h-12 w-12 rounded-full object-cover ring-1 ring-ivory/15"
@@ -52,6 +52,9 @@ export default function Footer() {
               <MapPin className="h-4 w-4" strokeWidth={1.75} />
               {SITE.location}
             </span>
+            <a href="/delivery-areas" className="transition-colors hover:text-gold">
+              Delivery areas
+            </a>
           </div>
         </div>
 

@@ -243,6 +243,28 @@ else can create is bootstrapped by `supabase/production_bootstrap.sql` —
 never `supabase/seed.sql`, which is dev/test-only and must never run against
 a production database.
 
+## SEO
+
+The brand is **Annai Fish World** (`https://annaifishworld.com`; formerly
+Annai Fish Stall), delivering within 5 km of its Mambakkam, Chennai store —
+see `src/lib/site.ts`'s `SITE` constant for the single source of truth on
+name/address/phone/delivery radius.
+
+Dynamic sitemap (`/sitemap.xml`), robots rules (including automatic
+preview-deployment blocking), a hyperlocal `/delivery-areas` page (real
+address/hours/zones from the database), per-product/category metadata,
+canonical URLs, JSON-LD (`Organization`/`WebSite`/`Store`/`Product`/
+`BreadcrumbList`), GA4/GTM ecommerce event tracking (consent-gated,
+PII-free, excluded from `/admin` and `/rider`), IndexNow publish
+notifications (covering create/update/unpublish/rename/bulk-publish), a
+Google Merchant Center feed (`/api/feeds/google-merchant`) and configurable
+Search Console/Bing verification tags are all implemented and
+build-verified. The analytics/IndexNow/Merchant pieces are wired but inert
+until you set their env vars — see [`SEO_SETUP.md`](./SEO_SETUP.md) for the
+exact external-account steps each one still needs, the local
+competitor/keyword research, the Google Business Profile kit, and the
+90-day hyperlocal plan.
+
 ## External configuration required before a commercial launch
 
 None of the following is configured with real credentials in this
