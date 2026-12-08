@@ -154,7 +154,65 @@ function StockPanel({ stock }: { stock: Awaited<ReturnType<typeof listStockOverv
         </div>
       </CardHeader>
 
-      <TableWrap>
+      {/* Narrow viewports: a card list, not a horizontally-scrolling table. */}
+      <div className="space-y-2 p-3 sm:hidden">
+        {stock.map((row) => {
+          const status = stockStatus(row);
+          const available = row.product_stock?.available_g ?? 0;
+          const activeVariants = row.product_variants.filter((v) => v.is_active);
+
+          return (
+            <div key={row.id} className="rounded-xl border border-line bg-surface p-3 text-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-text-strong">{row.name_en}</p>
+                  {row.name_ta && <p className="text-xs text-text-faint">{row.name_ta}</p>}
+                </div>
+                {status === "out" ? (
+                  <StatusBadge tone="alert" label="Out of stock" />
+                ) : status === "low" ? (
+                  <StatusBadge tone="warn" label="Low" />
+                ) : (
+                  <StatusBadge tone="ok" label="In stock" />
+                )}
+              </div>
+              <p className="numeric mt-1.5 text-text-muted">
+                {formatGrams(available)} available · {formatGrams(row.product_stock?.reserved_g ?? 0)}{" "}
+                held · {formatGrams(row.product_stock?.sold_g ?? 0)} sold ·{" "}
+                {formatGrams(row.product_stock?.wasted_g ?? 0)} wasted
+              </p>
+              <p className="mt-1 text-xs text-text-muted">
+                {activeVariants.length === 0 ? (
+                  <span className="text-warning">No packs</span>
+                ) : (
+                  activeVariants
+                    .map((v) => `${v.label}: ${Math.floor(available / v.pack_weight_g)}`)
+                    .join(" · ")
+                )}
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <Badge tone={row.is_available ? "success" : "neutral"}>
+                  {row.is_available ? "Live" : "Hidden"}
+                </Badge>
+                <ActionForm
+                  action={togglePublish}
+                  fields={{
+                    product_id: row.id,
+                    available: String(!row.is_available),
+                  }}
+                  variant="ghost"
+                  pendingLabel="…"
+                >
+                  {row.is_available ? "Unpublish" : "Publish"}
+                </ActionForm>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Wider viewports: the dense table. */}
+      <TableWrap className="hidden sm:block">
         <Table>
           <THead>
             <TR>

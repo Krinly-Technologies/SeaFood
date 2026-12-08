@@ -120,60 +120,101 @@ export default async function ProductDetailPage({
             </CardHeader>
 
             {variants.length > 0 ? (
-              <TableWrap>
-                <Table>
-                  <THead>
-                    <TR>
-                      <TH>Pack</TH>
-                      <THNum>Draws</THNum>
-                      <THNum>Price</THNum>
-                      <THNum>Cleaning</THNum>
-                      <THNum>Sellable now</THNum>
-                      <TH>State</TH>
-                      <TH aria-label="Actions" />
-                    </TR>
-                  </THead>
-                  <TBody>
-                    {variants.map((variant) => (
-                      <TR key={variant.id}>
-                        <TD className="font-medium">{variant.label}</TD>
-                        <TDNum className="text-text-muted">
-                          {formatGrams(variant.pack_weight_g)}
-                        </TDNum>
-                        <TDNum>{formatPaiseShort(variant.price_paise)}</TDNum>
-                        <TDNum className="text-text-muted">
-                          {variant.cleaning_charge_paise > 0
-                            ? formatPaiseShort(variant.cleaning_charge_paise)
-                            : "—"}
-                        </TDNum>
-                        <TDNum>
-                          {Math.floor(available / variant.pack_weight_g)}
-                          <span className="text-text-faint"> packs</span>
-                        </TDNum>
-                        <TD>
-                          {variant.is_active ? (
-                            <StatusBadge tone="ok" label="Active" />
-                          ) : (
-                            <Badge tone="neutral">Inactive</Badge>
-                          )}
-                        </TD>
-                        <TD>
-                          {variant.is_active && (
-                            <ActionForm
-                              action={deactivateVariant}
-                              fields={{ id: variant.id, product_id: product.id }}
-                              variant="ghost"
-                              confirm={`Deactivate "${variant.label}"? Past orders keep it, but customers will no longer see it.`}
-                            >
-                              Deactivate
-                            </ActionForm>
-                          )}
-                        </TD>
+              <>
+                {/* Narrow viewports: a card list, not a horizontally-scrolling table. */}
+                <div className="space-y-2 p-3 sm:hidden">
+                  {variants.map((variant) => (
+                    <div
+                      key={variant.id}
+                      className="space-y-1.5 rounded-xl border border-line bg-surface p-3 text-sm"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-medium text-text-strong">{variant.label}</p>
+                        {variant.is_active ? (
+                          <StatusBadge tone="ok" label="Active" />
+                        ) : (
+                          <Badge tone="neutral">Inactive</Badge>
+                        )}
+                      </div>
+                      <p className="numeric text-text-muted">
+                        {formatGrams(variant.pack_weight_g)} · {formatPaiseShort(variant.price_paise)}
+                        {variant.cleaning_charge_paise > 0
+                          ? ` + ${formatPaiseShort(variant.cleaning_charge_paise)} cleaning`
+                          : ""}
+                      </p>
+                      <p className="text-xs text-text-faint">
+                        {Math.floor(available / variant.pack_weight_g)} packs sellable now
+                      </p>
+                      {variant.is_active && (
+                        <ActionForm
+                          action={deactivateVariant}
+                          fields={{ id: variant.id, product_id: product.id }}
+                          variant="ghost"
+                          confirm={`Deactivate "${variant.label}"? Past orders keep it, but customers will no longer see it.`}
+                        >
+                          Deactivate
+                        </ActionForm>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Wider viewports: the dense table. */}
+                <TableWrap className="hidden sm:block">
+                  <Table>
+                    <THead>
+                      <TR>
+                        <TH>Pack</TH>
+                        <THNum>Draws</THNum>
+                        <THNum>Price</THNum>
+                        <THNum>Cleaning</THNum>
+                        <THNum>Sellable now</THNum>
+                        <TH>State</TH>
+                        <TH aria-label="Actions" />
                       </TR>
-                    ))}
-                  </TBody>
-                </Table>
-              </TableWrap>
+                    </THead>
+                    <TBody>
+                      {variants.map((variant) => (
+                        <TR key={variant.id}>
+                          <TD className="font-medium">{variant.label}</TD>
+                          <TDNum className="text-text-muted">
+                            {formatGrams(variant.pack_weight_g)}
+                          </TDNum>
+                          <TDNum>{formatPaiseShort(variant.price_paise)}</TDNum>
+                          <TDNum className="text-text-muted">
+                            {variant.cleaning_charge_paise > 0
+                              ? formatPaiseShort(variant.cleaning_charge_paise)
+                              : "—"}
+                          </TDNum>
+                          <TDNum>
+                            {Math.floor(available / variant.pack_weight_g)}
+                            <span className="text-text-faint"> packs</span>
+                          </TDNum>
+                          <TD>
+                            {variant.is_active ? (
+                              <StatusBadge tone="ok" label="Active" />
+                            ) : (
+                              <Badge tone="neutral">Inactive</Badge>
+                            )}
+                          </TD>
+                          <TD>
+                            {variant.is_active && (
+                              <ActionForm
+                                action={deactivateVariant}
+                                fields={{ id: variant.id, product_id: product.id }}
+                                variant="ghost"
+                                confirm={`Deactivate "${variant.label}"? Past orders keep it, but customers will no longer see it.`}
+                              >
+                                Deactivate
+                              </ActionForm>
+                            )}
+                          </TD>
+                        </TR>
+                      ))}
+                    </TBody>
+                  </Table>
+                </TableWrap>
+              </>
             ) : (
               <EmptyState
                 title="No packs yet"

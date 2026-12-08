@@ -24,6 +24,15 @@
   --warning-soft: #fdf3e2;
   --danger: #a32b24;
   --danger-soft: #fceceb;
+
+  /* Deep-navy storefront theme. Opt-in only (`theme="navy"` on the shop
+     components), so it never changes the preserved marketing site, checkout,
+     or the product detail page — see CLAUDE.md. */
+  --navy: #0a1930;
+  --navy-deep: #050d1a;
+  --navy-line: rgba(255, 255, 255, 0.1);
+  --navy-ivory: #eef2f7;
+  --navy-muted: #93a4ba;
 }
 
 @theme inline {
@@ -49,6 +58,12 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-line: var(--navy-line);
+  --color-navy-ivory: var(--navy-ivory);
+  --color-navy-muted: var(--navy-muted);
+
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-inter);
 }
@@ -56,6 +71,21 @@
 /* Tabular figures keep money and weight columns aligned down an admin table. */
 .numeric {
   font-variant-numeric: tabular-nums;
+}
+
+/* The navy storefront's background: a deep base tone, two soft colour
+   glows (brand gold top-left, brand teal bottom-right) for depth, and the
+   existing ocean-wave texture blended in rather than stacked flat on top —
+   so it reads as a lit surface, not a solid-colour placeholder. */
+.navy-texture {
+  background-color: var(--navy-deep);
+  background-image:
+    radial-gradient(ellipse 900px 520px at 8% -8%, rgba(182, 138, 59, 0.16), transparent 60%),
+    radial-gradient(ellipse 1000px 620px at 100% 110%, rgba(47, 90, 100, 0.4), transparent 60%),
+    url("/assets/textures/ocean-wave.webp");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: auto, auto, 640px 640px;
+  background-blend-mode: normal, normal, luminosity;
 }
 
 html {

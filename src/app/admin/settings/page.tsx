@@ -126,63 +126,106 @@ async function AccountsPanel() {
         {accounts.length === 0 ? (
           <EmptyState title="No accounts yet" />
         ) : (
-          <TableWrap>
-            <Table>
-              <THead>
-                <TR>
-                  <TH>Name</TH>
-                  <TH>Role</TH>
-                  <TH>Phone</TH>
-                  <TH>Status</TH>
-                  <TH>Created</TH>
-                  <TH>
-                    <span className="sr-only">Actions</span>
-                  </TH>
-                </TR>
-              </THead>
-              <TBody>
-                {accounts.map((account) => (
-                  <TR key={account.id}>
-                    <TD className="font-medium">
-                      {account.full_name ?? (
-                        <span className="text-text-faint">Unnamed</span>
-                      )}
-                    </TD>
-                    <TD>
-                      <Badge tone={account.role === "admin" ? "accent" : "neutral"}>
-                        {ROLE_LABELS[account.role]}
-                      </Badge>
-                    </TD>
-                    <TD className="numeric text-text-muted">{account.phone ?? "—"}</TD>
-                    <TD>
-                      <Badge tone={account.is_active ? "success" : "danger"}>
-                        {account.is_active ? "Active" : "Deactivated"}
-                      </Badge>
-                    </TD>
-                    <TD className="text-xs text-text-muted">
-                      {formatTimestamp(account.created_at)}
-                    </TD>
-                    <TD className="text-right">
-                      <ActionForm
-                        action={setAccountActive}
-                        fields={{
-                          profile_id: account.id,
-                          is_active: account.is_active ? "false" : "true",
-                        }}
-                        confirm={
-                          account.is_active
-                            ? "Deactivate this account? They will be signed out and unable to log in."
-                            : undefined
-                        }
-                      >
-                        {account.is_active ? "Deactivate" : "Reactivate"}
-                      </ActionForm>
-                    </TD>
+          <>
+            {/* Narrow viewports: a card list, not a horizontally-scrolling table. */}
+            <div className="space-y-2 p-3 sm:hidden">
+              {accounts.map((account) => (
+                <div key={account.id} className="rounded-xl border border-line bg-surface p-3 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-medium text-text-strong">
+                        {account.full_name ?? (
+                          <span className="text-text-faint">Unnamed</span>
+                        )}
+                      </p>
+                      <p className="numeric text-xs text-text-faint">{account.phone ?? "—"}</p>
+                    </div>
+                    <Badge tone={account.role === "admin" ? "accent" : "neutral"}>
+                      {ROLE_LABELS[account.role]}
+                    </Badge>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <Badge tone={account.is_active ? "success" : "danger"}>
+                      {account.is_active ? "Active" : "Deactivated"}
+                    </Badge>
+                    <ActionForm
+                      action={setAccountActive}
+                      fields={{
+                        profile_id: account.id,
+                        is_active: account.is_active ? "false" : "true",
+                      }}
+                      confirm={
+                        account.is_active
+                          ? "Deactivate this account? They will be signed out and unable to log in."
+                          : undefined
+                      }
+                    >
+                      {account.is_active ? "Deactivate" : "Reactivate"}
+                    </ActionForm>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Wider viewports: the dense table. */}
+            <TableWrap className="hidden sm:block">
+              <Table>
+                <THead>
+                  <TR>
+                    <TH>Name</TH>
+                    <TH>Role</TH>
+                    <TH>Phone</TH>
+                    <TH>Status</TH>
+                    <TH>Created</TH>
+                    <TH>
+                      <span className="sr-only">Actions</span>
+                    </TH>
                   </TR>
-                ))}
-              </TBody>
-            </Table>
-          </TableWrap>
+                </THead>
+                <TBody>
+                  {accounts.map((account) => (
+                    <TR key={account.id}>
+                      <TD className="font-medium">
+                        {account.full_name ?? (
+                          <span className="text-text-faint">Unnamed</span>
+                        )}
+                      </TD>
+                      <TD>
+                        <Badge tone={account.role === "admin" ? "accent" : "neutral"}>
+                          {ROLE_LABELS[account.role]}
+                        </Badge>
+                      </TD>
+                      <TD className="numeric text-text-muted">{account.phone ?? "—"}</TD>
+                      <TD>
+                        <Badge tone={account.is_active ? "success" : "danger"}>
+                          {account.is_active ? "Active" : "Deactivated"}
+                        </Badge>
+                      </TD>
+                      <TD className="text-xs text-text-muted">
+                        {formatTimestamp(account.created_at)}
+                      </TD>
+                      <TD className="text-right">
+                        <ActionForm
+                          action={setAccountActive}
+                          fields={{
+                            profile_id: account.id,
+                            is_active: account.is_active ? "false" : "true",
+                          }}
+                          confirm={
+                            account.is_active
+                              ? "Deactivate this account? They will be signed out and unable to log in."
+                              : undefined
+                          }
+                        >
+                          {account.is_active ? "Deactivate" : "Reactivate"}
+                        </ActionForm>
+                      </TD>
+                    </TR>
+                  ))}
+                </TBody>
+              </Table>
+            </TableWrap>
+          </>
         )}
       </Card>
 

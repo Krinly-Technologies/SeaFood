@@ -65,78 +65,130 @@ async function ProductsPanel() {
         </CardHeader>
 
         {products.length > 0 ? (
-          <TableWrap>
-            <Table>
-              <THead>
-                <TR>
-                  <TH>Product</TH>
-                  <TH>Category</TH>
-                  <TH>Packs</TH>
-                  <THNum>Price from</THNum>
-                  <THNum>In stock</THNum>
-                  <TH>State</TH>
-                  <TH aria-label="Actions" />
-                </TR>
-              </THead>
-              <TBody>
-                {products.map((product) => {
-                  const activeVariants = product.product_variants.filter((v) => v.is_active);
-                  const cheapest = activeVariants.reduce<number | null>(
-                    (min, v) => (min === null || v.price_paise < min ? v.price_paise : min),
-                    null,
-                  );
+          <>
+            {/* Narrow viewports: a card list, not a horizontally-scrolling table. */}
+            <div className="space-y-2 p-3 sm:hidden">
+              {products.map((product) => {
+                const activeVariants = product.product_variants.filter((v) => v.is_active);
+                const cheapest = activeVariants.reduce<number | null>(
+                  (min, v) => (min === null || v.price_paise < min ? v.price_paise : min),
+                  null,
+                );
 
-                  return (
-                    <TR key={product.id}>
-                      <TD>
-                        <Link
-                          href={`/admin/catalogue/${product.id}`}
-                          className="font-medium underline-offset-2 hover:underline"
-                        >
+                return (
+                  <Link
+                    key={product.id}
+                    href={`/admin/catalogue/${product.id}`}
+                    className="block rounded-xl border border-line bg-surface p-3 text-sm"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-medium text-text-strong">
                           {product.name_en}
-                        </Link>
-                        {product.is_combo && (
-                          <Badge tone="accent" className="ml-2">
-                            Combo
-                          </Badge>
-                        )}
-                        {product.name_ta && (
-                          <span className="block text-xs text-text-faint">
-                            {product.name_ta}
-                          </span>
-                        )}
-                      </TD>
-                      <TD className="text-text-muted">{product.categories?.name_en ?? "—"}</TD>
-                      <TD className="text-xs text-text-muted">
-                        {activeVariants.length === 0 ? (
-                          <span className="text-warning">None yet</span>
-                        ) : (
-                          activeVariants.map((v) => v.label).join(" · ")
-                        )}
-                      </TD>
-                      <TDNum>{cheapest === null ? "—" : formatPaiseShort(cheapest)}</TDNum>
-                      <TDNum className="text-text-muted">
-                        {formatGrams(product.product_stock?.available_g ?? 0)}
-                      </TDNum>
-                      <TD>
-                        <div className="flex flex-wrap gap-1">
-                          {!product.is_active && <Badge tone="danger">Inactive</Badge>}
-                          <Badge tone={product.is_available ? "success" : "neutral"}>
-                            {product.is_available ? "On sale" : "Hidden"}
-                          </Badge>
-                        </div>
-                      </TD>
-                      <TD>
-                        <Button asChild variant="ghost" size="sm">
-                          <Link href={`/admin/catalogue/${product.id}`}>Manage</Link>
-                        </Button>
-                      </TD>
-                    </TR>
-                  );
-                })}
-              </TBody>
-            </Table>
-          </TableWrap>
+                          {product.is_combo && (
+                            <Badge tone="accent" className="ml-2">
+                              Combo
+                            </Badge>
+                          )}
+                        </p>
+                        <p className="text-xs text-text-faint">
+                          {product.categories?.name_en ?? "—"}
+                        </p>
+                      </div>
+                      <span className="numeric shrink-0 text-right font-medium text-text-strong">
+                        {cheapest === null ? "—" : formatPaiseShort(cheapest)}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1">
+                        {!product.is_active && <Badge tone="danger">Inactive</Badge>}
+                        <Badge tone={product.is_available ? "success" : "neutral"}>
+                          {product.is_available ? "On sale" : "Hidden"}
+                        </Badge>
+                      </div>
+                      <span className="text-xs text-text-faint">
+                        {formatGrams(product.product_stock?.available_g ?? 0)} in stock
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Wider viewports: the dense table. */}
+            <TableWrap className="hidden sm:block">
+              <Table>
+                <THead>
+                  <TR>
+                    <TH>Product</TH>
+                    <TH>Category</TH>
+                    <TH>Packs</TH>
+                    <THNum>Price from</THNum>
+                    <THNum>In stock</THNum>
+                    <TH>State</TH>
+                    <TH aria-label="Actions" />
+                  </TR>
+                </THead>
+                <TBody>
+                  {products.map((product) => {
+                    const activeVariants = product.product_variants.filter((v) => v.is_active);
+                    const cheapest = activeVariants.reduce<number | null>(
+                      (min, v) => (min === null || v.price_paise < min ? v.price_paise : min),
+                      null,
+                    );
+
+                    return (
+                      <TR key={product.id}>
+                        <TD>
+                          <Link
+                            href={`/admin/catalogue/${product.id}`}
+                            className="font-medium underline-offset-2 hover:underline"
+                          >
+                            {product.name_en}
+                          </Link>
+                          {product.is_combo && (
+                            <Badge tone="accent" className="ml-2">
+                              Combo
+                            </Badge>
+                          )}
+                          {product.name_ta && (
+                            <span className="block text-xs text-text-faint">
+                              {product.name_ta}
+                            </span>
+                          )}
+                        </TD>
+                        <TD className="text-text-muted">{product.categories?.name_en ?? "—"}</TD>
+                        <TD className="text-xs text-text-muted">
+                          {activeVariants.length === 0 ? (
+                            <span className="text-warning">None yet</span>
+                          ) : (
+                            activeVariants.map((v) => v.label).join(" · ")
+                          )}
+                        </TD>
+                        <TDNum>{cheapest === null ? "—" : formatPaiseShort(cheapest)}</TDNum>
+                        <TDNum className="text-text-muted">
+                          {formatGrams(product.product_stock?.available_g ?? 0)}
+                        </TDNum>
+                        <TD>
+                          <div className="flex flex-wrap gap-1">
+                            {!product.is_active && <Badge tone="danger">Inactive</Badge>}
+                            <Badge tone={product.is_available ? "success" : "neutral"}>
+                              {product.is_available ? "On sale" : "Hidden"}
+                            </Badge>
+                          </div>
+                        </TD>
+                        <TD>
+                          <Button asChild variant="ghost" size="sm">
+                            <Link href={`/admin/catalogue/${product.id}`}>Manage</Link>
+                          </Button>
+                        </TD>
+                      </TR>
+                    );
+                  })}
+                </TBody>
+              </Table>
+            </TableWrap>
+          </>
         ) : (
           <EmptyState
             title="No products yet"

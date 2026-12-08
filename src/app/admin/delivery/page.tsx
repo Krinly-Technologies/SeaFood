@@ -218,58 +218,99 @@ async function SlotsPanel() {
       </CardHeader>
 
       {slots.length > 0 ? (
-        <TableWrap>
-          <Table>
-            <THead>
-              <TR>
-                <TH>Date</TH>
-                <TH>Window</TH>
-                <THNum>Committed</THNum>
-                <THNum>Capacity</THNum>
-                <TH>State</TH>
-                <TH>Override capacity</TH>
-                <TH aria-label="Actions" />
-              </TR>
-            </THead>
-            <TBody>
-              {slots.map((slot) => (
-                <TR key={slot.slot_id}>
-                  <TD className="whitespace-nowrap text-text-muted">
-                    {formatBusinessDate(slot.slot_date)}
-                  </TD>
-                  <TD className="whitespace-nowrap font-medium">
-                    {formatSlotWindow(slot.start_time, slot.end_time)}
-                  </TD>
-                  <TDNum>{slot.committed}</TDNum>
-                  <TDNum>{slot.capacity}</TDNum>
-                  <TD>
-                    {slot.is_bookable ? (
-                      <StatusBadge tone="ok" label="Open" />
-                    ) : (
-                      <StatusBadge tone="warn" label={slot.unavailable_reason ?? "Closed"} />
-                    )}
-                  </TD>
-                  <TD>
-                    <SlotCapacityForm slotId={slot.slot_id} capacity={slot.capacity} />
-                  </TD>
-                  <TD>
-                    <ActionForm
-                      action={setSlotBlocked}
-                      fields={{
-                        slot_id: slot.slot_id,
-                        blocked: String(slot.unavailable_reason !== "Slot blocked"),
-                        reason: "Blocked by admin",
-                      }}
-                      variant="ghost"
-                    >
-                      {slot.unavailable_reason === "Slot blocked" ? "Unblock" : "Block"}
-                    </ActionForm>
-                  </TD>
+        <>
+          {/* Narrow viewports: a card list, not a horizontally-scrolling table. */}
+          <div className="space-y-2 p-3 sm:hidden">
+            {slots.map((slot) => (
+              <div key={slot.slot_id} className="space-y-2 rounded-xl border border-line bg-surface p-3 text-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-medium text-text-strong">
+                      {formatBusinessDate(slot.slot_date)}
+                    </p>
+                    <p className="text-text-muted">
+                      {formatSlotWindow(slot.start_time, slot.end_time)}
+                    </p>
+                  </div>
+                  {slot.is_bookable ? (
+                    <StatusBadge tone="ok" label="Open" />
+                  ) : (
+                    <StatusBadge tone="warn" label={slot.unavailable_reason ?? "Closed"} />
+                  )}
+                </div>
+                <p className="numeric text-text-muted">
+                  {slot.committed} / {slot.capacity} committed
+                </p>
+                <SlotCapacityForm slotId={slot.slot_id} capacity={slot.capacity} />
+                <ActionForm
+                  action={setSlotBlocked}
+                  fields={{
+                    slot_id: slot.slot_id,
+                    blocked: String(slot.unavailable_reason !== "Slot blocked"),
+                    reason: "Blocked by admin",
+                  }}
+                  variant="ghost"
+                >
+                  {slot.unavailable_reason === "Slot blocked" ? "Unblock" : "Block"}
+                </ActionForm>
+              </div>
+            ))}
+          </div>
+
+          {/* Wider viewports: the dense table. */}
+          <TableWrap className="hidden sm:block">
+            <Table>
+              <THead>
+                <TR>
+                  <TH>Date</TH>
+                  <TH>Window</TH>
+                  <THNum>Committed</THNum>
+                  <THNum>Capacity</THNum>
+                  <TH>State</TH>
+                  <TH>Override capacity</TH>
+                  <TH aria-label="Actions" />
                 </TR>
-              ))}
-            </TBody>
-          </Table>
-        </TableWrap>
+              </THead>
+              <TBody>
+                {slots.map((slot) => (
+                  <TR key={slot.slot_id}>
+                    <TD className="whitespace-nowrap text-text-muted">
+                      {formatBusinessDate(slot.slot_date)}
+                    </TD>
+                    <TD className="whitespace-nowrap font-medium">
+                      {formatSlotWindow(slot.start_time, slot.end_time)}
+                    </TD>
+                    <TDNum>{slot.committed}</TDNum>
+                    <TDNum>{slot.capacity}</TDNum>
+                    <TD>
+                      {slot.is_bookable ? (
+                        <StatusBadge tone="ok" label="Open" />
+                      ) : (
+                        <StatusBadge tone="warn" label={slot.unavailable_reason ?? "Closed"} />
+                      )}
+                    </TD>
+                    <TD>
+                      <SlotCapacityForm slotId={slot.slot_id} capacity={slot.capacity} />
+                    </TD>
+                    <TD>
+                      <ActionForm
+                        action={setSlotBlocked}
+                        fields={{
+                          slot_id: slot.slot_id,
+                          blocked: String(slot.unavailable_reason !== "Slot blocked"),
+                          reason: "Blocked by admin",
+                        }}
+                        variant="ghost"
+                      >
+                        {slot.unavailable_reason === "Slot blocked" ? "Unblock" : "Block"}
+                      </ActionForm>
+                    </TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          </TableWrap>
+        </>
       ) : (
         <EmptyState
           title="No slots in the booking window"

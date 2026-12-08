@@ -26,7 +26,14 @@ export type ProductCardData = {
   product_cutting_options?: { cutting_option_id: string }[];
 };
 
-export default function ProductCard({ product }: { product: ProductCardData }) {
+export default function ProductCard({
+  product,
+  theme = "light",
+}: {
+  product: ProductCardData;
+  /** "navy" is opt-in, used only by the /shop grid — see CLAUDE.md on preserving the marketing site. */
+  theme?: "light" | "navy";
+}) {
   const activeVariants = product.product_variants.filter((v) => v.is_active);
   const cheapest = activeVariants.reduce<typeof activeVariants[number] | null>(
     (min, v) => (min === null || v.price_paise < min.price_paise ? v : min),
@@ -40,13 +47,18 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
   // than a blank placeholder box — a real, brand-shot image beats grey text.
   const categoryImagePath = product.categories?.image_path;
   const cutCount = product.product_cutting_options?.length ?? 0;
+  const navy = theme === "navy";
 
   return (
     <Link
       href={`/shop/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-surface transition hover:border-ink/25 hover:shadow-md"
+      className={
+        navy
+          ? "group flex flex-col overflow-hidden rounded-2xl border border-navy-line bg-white/[0.04] backdrop-blur-sm transition hover:border-gold/50 hover:bg-white/[0.07] hover:shadow-[0_0_28px_-6px_rgba(182,138,59,0.45)]"
+          : "group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-surface transition hover:border-ink/25 hover:shadow-md"
+      }
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-ink/5">
+      <div className={`relative aspect-square w-full overflow-hidden ${navy ? "bg-white/5" : "bg-ink/5"}`}>
         {primaryImage ? (
           <Image
             src={publicImageUrl(primaryImage.storage_path)}
@@ -87,20 +99,24 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3.5">
-        <p className="font-display text-base text-ink">{product.name_en}</p>
-        {product.name_ta && <p className="text-xs text-ink/50">{product.name_ta}</p>}
+        <p className={`font-display text-base ${navy ? "text-navy-ivory" : "text-ink"}`}>
+          {product.name_en}
+        </p>
+        {product.name_ta && (
+          <p className={`text-xs ${navy ? "text-navy-muted" : "text-ink/50"}`}>{product.name_ta}</p>
+        )}
         {product.net_weight_min_g && product.net_weight_max_g && (
-          <p className="text-xs text-ink/50">
+          <p className={`text-xs ${navy ? "text-navy-muted" : "text-ink/50"}`}>
             {formatGrams(product.net_weight_min_g)}–{formatGrams(product.net_weight_max_g)} net
           </p>
         )}
         <div className="mt-auto flex items-center justify-between pt-2">
           {cheapest ? (
-            <span className="text-sm font-semibold text-ink">
+            <span className={`text-sm font-semibold ${navy ? "text-gold" : "text-ink"}`}>
               From {formatPaiseShort(cheapest.price_paise)}
             </span>
           ) : (
-            <span className="text-sm text-ink/50">Unavailable</span>
+            <span className={`text-sm ${navy ? "text-navy-muted" : "text-ink/50"}`}>Unavailable</span>
           )}
         </div>
       </div>

@@ -38,8 +38,8 @@ export default async function ShopPage({
 
   return (
     <>
-      <ShopNav />
-      <main className="min-h-[70vh] bg-ivory pb-20 lg:pb-0">
+      <ShopNav theme="navy" />
+      <main className="navy-texture min-h-[70vh] pb-20 lg:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
           {isBrowsing && banners.length > 0 && (
             <div className="mb-6">
@@ -49,24 +49,24 @@ export default async function ShopPage({
 
           <div
             id="search"
-            className="relative flex flex-col gap-4 overflow-hidden rounded-2xl bg-[url('/assets/textures/ocean-wave.webp')] bg-cover bg-center px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6"
+            className="relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-navy-line bg-[url('/assets/textures/ocean-wave.webp')] bg-cover bg-center px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6"
           >
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-ivory/70" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-navy-deep/80" />
             <div className="relative">
-              <h1 className="font-display text-3xl text-ink">Today&apos;s Catch</h1>
-              <p className="mt-1 text-sm text-ink/60">
+              <h1 className="font-display text-3xl text-navy-ivory">Today&apos;s Catch</h1>
+              <p className="mt-1 text-sm text-navy-muted">
                 Fresh off the boat, cleaned and cut to order.
               </p>
             </div>
             <form action="/shop" className="relative flex w-full max-w-sm items-center gap-2 sm:w-auto">
               {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/40" />
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-navy-muted" />
                 <input
                   name="q"
                   defaultValue={search}
                   placeholder="Search fish, prawns, crab… / மீன் தேடு"
-                  className="h-10 w-full rounded-full border border-ink/15 bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink/40 focus:border-ink/40 focus:outline-none"
+                  className="h-10 w-full rounded-full border border-navy-line bg-white/5 pl-9 pr-3 text-sm text-navy-ivory placeholder:text-navy-muted focus:border-gold/50 focus:outline-none"
                 />
               </div>
             </form>
@@ -76,7 +76,9 @@ export default async function ShopPage({
             <Link
               href="/shop"
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                !categorySlug ? "bg-ink text-ivory" : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+                !categorySlug
+                  ? "bg-gold text-navy-deep shadow-[0_0_18px_-4px_rgba(182,138,59,0.6)]"
+                  : "border border-navy-line bg-white/5 text-navy-muted hover:bg-white/10"
               }`}
             >
               All
@@ -87,12 +89,12 @@ export default async function ShopPage({
                 href={`/shop?category=${category.slug}`}
                 className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 text-sm font-medium transition ${
                   categorySlug === category.slug
-                    ? "bg-ink text-ivory"
-                    : "bg-ink/5 text-ink/70 hover:bg-ink/10"
+                    ? "bg-gold text-navy-deep shadow-[0_0_18px_-4px_rgba(182,138,59,0.6)]"
+                    : "border border-navy-line bg-white/5 text-navy-muted hover:bg-white/10"
                 }`}
               >
                 {category.image_path && (
-                  <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-ink/10">
+                  <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-white/10">
                     <Image
                       src={resolveStorefrontImage(category.image_path)}
                       alt=""
@@ -113,6 +115,7 @@ export default async function ShopPage({
                 title={freshCatch.title_en}
                 subtitle={freshCatch.subtitle}
                 products={freshCatch.products}
+                theme="navy"
               />
             </div>
           )}
@@ -123,30 +126,35 @@ export default async function ShopPage({
                 title={bestsellers.title_en}
                 subtitle={bestsellers.subtitle}
                 products={bestsellers.products}
+                theme="navy"
               />
             </div>
           )}
 
           {isBrowsing && (
             <div className="mt-8">
-              <TrustBadges />
+              <TrustBadges theme="navy" />
             </div>
           )}
 
           <div className="mt-8">
             {isBrowsing && (
-              <h2 className="mb-4 font-display text-xl text-ink sm:text-2xl">All of today&apos;s catch</h2>
+              <h2 className="mb-4 font-display text-xl text-navy-ivory sm:text-2xl">
+                All of today&apos;s catch
+              </h2>
             )}
             {products.length === 0 ? (
-              <EmptyState
-                title="Nothing matches right now"
-                description="Try another search term, or check back — the catch changes daily."
-                illustration="/assets/illustrations/no-results.webp"
-              />
+              <div className="rounded-2xl border border-navy-line bg-white/[0.03] [&_p]:text-navy-ivory">
+                <EmptyState
+                  title="Nothing matches right now"
+                  description="Try another search term, or check back — the catch changes daily."
+                  illustration="/assets/illustrations/no-results.webp"
+                />
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} theme="navy" />
                 ))}
               </div>
             )}
@@ -154,7 +162,7 @@ export default async function ShopPage({
         </div>
       </main>
       <Footer />
-      <MobileBottomNav />
+      <MobileBottomNav theme="navy" />
       <WhatsAppButton phone={SITE.phoneHref.replace("tel:", "")} />
     </>
   );
