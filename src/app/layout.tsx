@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import RegisterServiceWorker from "@/components/pwa/RegisterServiceWorker";
 import { SITE } from "@/lib/site";
 
 const fraunces = Fraunces({
@@ -53,6 +54,18 @@ export const metadata: Metadata = {
   icons: {
     icon: "/assets/brand/logo.jpeg",
   },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "Annai Fish World",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a1930",
+  width: "device-width",
+  initialScale: 1,
 };
 
 const jsonLd = {
@@ -86,6 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <RegisterServiceWorker />
         {children}
         <Toaster position="top-center" richColors closeButton />
       </body>

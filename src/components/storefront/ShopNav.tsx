@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ShoppingBasket, UserRound } from "lucide-react";
 
 import { CartButton } from "@/components/storefront/CartDrawer";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { getSessionUser } from "@/lib/auth/dal";
 
 export default async function ShopNav({
@@ -50,7 +51,8 @@ export default async function ShopNav({
           Today&apos;s Catch
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          <InstallAppButton theme={theme} />
           {user ? (
             <Link
               href="/account/orders"

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, Search, ShoppingBag, UserRound } from "lucide-react";
+import { ClipboardList, Home, LayoutGrid, Search, ShoppingBag } from "lucide-react";
 
 import { CartDrawer } from "@/components/storefront/CartDrawer";
 import { useCartStore, cartItemCount } from "@/lib/cart/store";
@@ -12,8 +12,12 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/shop", label: "Categories", icon: LayoutGrid },
-  { href: "/shop#search", label: "Search", icon: Search },
-  { href: "/account/orders", label: "Orders", icon: UserRound },
+  // `?focus=search` autofocuses the search field server-side (shop/page.tsx
+  // reads it), and the `#search` hash scrolls the hero into view. A hash-only
+  // change never updates usePathname(), so this tab is deliberately never
+  // marked "active" below — it's a jump-action, not a persistent section.
+  { href: "/shop?focus=search#search", label: "Search", icon: Search },
+  { href: "/account/orders", label: "Orders", icon: ClipboardList },
 ] as const;
 
 // Fixed bottom tab bar for the customer-facing app. Desktop keeps the regular
@@ -51,7 +55,9 @@ export default function MobileBottomNav({
         aria-label="Shop navigation"
       >
         {ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href.split("#")[0]);
+          const isSearch = label === "Search";
+          const path = href.split("?")[0].split("#")[0];
+          const active = !isSearch && (path === "/" ? pathname === "/" : pathname.startsWith(path));
           return (
             <Link
               key={href}

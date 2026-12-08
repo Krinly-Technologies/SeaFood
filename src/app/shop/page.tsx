@@ -25,6 +25,10 @@ export default async function ShopPage({
   const params = await searchParams;
   const categorySlug = typeof params.category === "string" ? params.category : undefined;
   const search = typeof params.q === "string" ? params.q : undefined;
+  // The mobile bottom nav's "Search" tab links here with `?focus=search`, so
+  // tapping it pops the keyboard immediately instead of just scrolling down
+  // to an empty-looking field.
+  const focusSearch = params.focus === "search";
 
   const isBrowsing = !categorySlug && !search;
 
@@ -66,6 +70,7 @@ export default async function ShopPage({
                   name="q"
                   defaultValue={search}
                   placeholder="Search fish, prawns, crab… / மீன் தேடு"
+                  autoFocus={focusSearch}
                   className="h-10 w-full rounded-full border border-navy-line bg-white/5 pl-9 pr-3 text-sm text-navy-ivory placeholder:text-navy-muted focus:border-gold/50 focus:outline-none"
                 />
               </div>
