@@ -25,7 +25,10 @@ export const zoneInputSchema = z
       .number()
       .int()
       .positive({ error: "Enter a radius in metres" })
-      .max(100_000)
+      // Up to ~half Earth's circumference, so a zone can genuinely cover
+      // every address on the planet from one centre point if the business
+      // chooses not to restrict delivery geographically at all.
+      .max(20_100_000)
       .optional(),
     // GeoJSON Polygon or MultiPolygon, as produced by any map drawing tool.
     boundary_geojson: optionalText(200_000),
