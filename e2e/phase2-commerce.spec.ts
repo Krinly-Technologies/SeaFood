@@ -28,18 +28,17 @@ test.describe("Phase 2: customer commerce journey", () => {
     await page.getByRole("button", { name: /add to cart/i }).click();
 
     // Login is required only here, at checkout — not to browse or add to cart.
+    // requireRole("customer") redirects to /login?next=/checkout, so signing
+    // in must land back on /checkout itself, not on /account or the homepage
+    // — this is the exact round-trip that regressed once before.
     await page.goto("/checkout");
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/login\?next=%2Fcheckout/);
     await page.getByLabel(/email/i).fill("customer@annai.test");
     await page.getByLabel(/password/i).fill("DevPassword123");
-    // requireRole("customer") bounces an unauthenticated /checkout hit to plain
-    // /login (no ?next=), so sign-in lands on /account by design — then we
-    // navigate back to /checkout as a signed-in user would after clicking through.
     await Promise.all([
-      page.waitForURL(/\/account$/),
+      page.waitForURL(/\/checkout$/),
       page.getByRole("button", { name: /sign in|log in/i }).click(),
     ]);
-    await page.goto("/checkout");
 
     await expect(page.getByText(/dev customer/i)).toBeVisible();
     await page.getByRole("button", { name: /continue to delivery slot/i }).click();
@@ -88,13 +87,13 @@ test.describe("Phase 2: admin order management", () => {
     await page.getByRole("button", { name: /add to cart/i }).click();
 
     await page.goto("/checkout");
+    await expect(page).toHaveURL(/\/login\?next=%2Fcheckout/);
     await page.getByLabel(/email/i).fill("customer@annai.test");
     await page.getByLabel(/password/i).fill("DevPassword123");
     await Promise.all([
-      page.waitForURL(/\/account$/),
+      page.waitForURL(/\/checkout$/),
       page.getByRole("button", { name: /sign in|log in/i }).click(),
     ]);
-    await page.goto("/checkout");
 
     await page.getByRole("button", { name: /continue to delivery slot/i }).click();
     await page.locator("button", { hasText: "left" }).first().click();

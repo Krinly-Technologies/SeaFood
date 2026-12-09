@@ -21,10 +21,9 @@ async function placeOrderAsCustomer(page: import("@playwright/test").Page, slug:
   await page.getByLabel(/email/i).fill("customer@annai.test");
   await page.getByLabel(/password/i).fill("DevPassword123");
   await Promise.all([
-    page.waitForURL(/\/account$/),
+    page.waitForURL(/\/checkout$/),
     page.getByRole("button", { name: /sign in|log in/i }).click(),
   ]);
-  await page.goto("/checkout");
 
   await page.getByRole("button", { name: /continue to delivery slot/i }).click();
   await page.locator("button", { hasText: "left" }).first().click();
