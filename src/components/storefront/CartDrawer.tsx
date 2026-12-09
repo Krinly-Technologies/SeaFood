@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Minus, Plus, Trash2, X } from "lucide-react";
@@ -71,6 +72,16 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const items = useCartStore((state) => state.items);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
+  // Portalled to document.body (below) rather than rendered in place, so this
+  // overlay can't land inside an ancestor with backdrop-filter/transform —
+  // ShopNav's sticky header uses backdrop-blur-md, which otherwise becomes
+  // the containing block for `fixed` descendants per spec, shrinking this
+  // "full screen" overlay down to the header's own small box.
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -79,11 +90,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const subtotal = cartSubtotalPaise(items);
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70]">
       <button
         type="button"
@@ -201,6 +212,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           </>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
