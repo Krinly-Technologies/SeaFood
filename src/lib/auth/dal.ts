@@ -63,10 +63,13 @@ export async function requireUser(loginPath = "/login"): Promise<SessionUser> {
   return user;
 }
 
-export async function requireRole(role: AppRole): Promise<SessionUser> {
+export async function requireRole(
+  role: AppRole,
+  loginPath = LOGIN_BY_ROLE[role],
+): Promise<SessionUser> {
   const user = await getSessionUser();
 
-  if (!user) redirect(LOGIN_BY_ROLE[role]);
+  if (!user) redirect(loginPath);
 
   if (user.role !== role) {
     // Not "render nothing" — an actual redirect, so nested segments and any
