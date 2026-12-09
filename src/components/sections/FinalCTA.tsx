@@ -76,7 +76,7 @@ export default function FinalCTA() {
           06 &mdash; Visit the Stall
         </span>
         <h2 className="mt-5 font-display text-4xl font-medium leading-[1.05] text-ivory sm:text-5xl md:text-6xl">
-          Annai Fish Stall
+          Annai Fish World
         </h2>
         <p className="mt-5 max-w-md text-base text-ivory/80 sm:text-lg">
           Fresh off the Chennai coast. Call ahead, and {SITE.founder} will

@@ -1,4 +1,4 @@
-// Annai Fish World is the current brand; Annai Fish Stall is the name the
+// Annai Fish World is the current brand; Annai Fish World is the name the
 // business traded under for years before this storefront launched. Both
 // names appear deliberately (see organizationJsonLd's `alternateName` in
 // src/lib/seo.ts, and the founder-story copy) so a customer searching the
@@ -6,7 +6,7 @@
 // inconsistent brands shown side by side with no explanation.
 export const SITE = {
   name: "Annai Fish World",
-  historicalName: "Annai Fish Stall",
+  historicalName: "Annai Fish World",
   founder: "Mahendran",
   location: "Mambakkam, Chennai",
   address: {
@@ -27,7 +27,7 @@ export const SITE = {
   phoneHref: "tel:+919940053333",
   url: "https://annaifishworld.com",
   description:
-    "Annai Fish World (formerly Annai Fish Stall) is a seafood retailer in Mambakkam, Chennai, founded by Mahendran, offering fresh fish, prawns, crab and daily catch with home delivery within 5 km of the store.",
+    "Annai Fish World (formerly Annai Fish World) is a seafood retailer in Mambakkam, Chennai, founded by Mahendran, offering fresh fish, prawns, crab and daily catch with home delivery within 5 km of the store.",
 } as const;
 
 export const NAV_LINKS = [

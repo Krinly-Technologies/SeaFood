@@ -19,7 +19,7 @@ const STEPS = [
   {
     index: "02",
     title: "Cleaned at the stall",
-    body: "Mahendran cleans and prepares each fish, prawn, and crab by hand at Annai Fish Stall, ready exactly as you need it.",
+    body: "Mahendran cleans and prepares each fish, prawn, and crab by hand at Annai Fish World, ready exactly as you need it.",
     image: "/assets/categories/fish.jpg",
     alt: "A whole seer fish, cleaned and ready",
     credit: null,

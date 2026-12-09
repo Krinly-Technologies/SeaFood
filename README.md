@@ -42,11 +42,11 @@ for the storefront, <http://localhost:3000/admin/login> for the admin portal.
 
 Local service URLs (also printed by `npm run db:status`):
 
-| Service              | URL                              |
-| --------------------- | --------------------------------- |
-| App                   | http://localhost:3000             |
-| Supabase Studio       | http://127.0.0.1:54423            |
-| Mailpit (local email) | http://127.0.0.1:54424            |
+| Service               | URL                                                       |
+| --------------------- | --------------------------------------------------------- |
+| App                   | http://localhost:3000                                     |
+| Supabase Studio       | http://127.0.0.1:54423                                    |
+| Mailpit (local email) | http://127.0.0.1:54424                                    |
 | Postgres              | `postgresql://postgres:postgres@127.0.0.1:54422/postgres` |
 
 Ports are offset into the 544xx range in `supabase/config.jsonc` so this
@@ -56,12 +56,12 @@ project can run alongside another local Supabase project without conflict.
 
 Seeded by `supabase/seed.sql` (password for all: `DevPassword123`):
 
-| Role     | Email                 | Portal                       |
-| -------- | --------------------- | ----------------------------- |
-| Admin    | `admin@annai.test`    | `/admin/login`                |
-| Customer | `customer@annai.test` | `/login`                      |
-| Delivery | `rider@annai.test`    | `/rider/login` (RIDER1)        |
-| Delivery | `rider2@annai.test`   | `/rider/login` (RIDER2)        |
+| Role     | Email                 | Portal                                                                                   |
+| -------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| Admin    | `admin@annai.test`    | `/admin/login`                                                                           |
+| Customer | `customer@annai.test` | `/login`                                                                                 |
+| Delivery | `rider@annai.test`    | `/rider/login` (RIDER1)                                                                  |
+| Delivery | `rider2@annai.test`   | `/rider/login` (RIDER2)                                                                  |
 | Delivery | `rider3@annai.test`   | `/rider/login` (RIDER3 — three riders so dispatch load-balances across more than a pair) |
 
 These are synthetic, local-only accounts — `admin.test` is a non-resolving
@@ -101,23 +101,23 @@ notifications fire.
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the Next.js dev server (Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Run the production build |
-| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm run test` | Vitest integration tests against the **real** local Postgres — requires the stack to be running |
-| `npm run test:e2e` | Playwright smoke tests (builds and serves the app on port 3100) |
-| `npm run verify` | typecheck + lint + test + build — what CI runs |
-| `npm run db:start` / `db:stop` | Start/stop the local Supabase stack |
-| `npm run db:reset` | Recreate the database, apply all migrations, load seed data |
-| `npm run db:status` | Print local service URLs and keys |
-| `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` from the local schema |
-| `npm run db:backup` | Manual backup (see below) |
-| `npm run env:local` | (Re)write `.env.local` from the running stack |
-| `npm run provision` | Create an admin or delivery account |
+| Command                        | What it does                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | Start the Next.js dev server (Turbopack)                                                        |
+| `npm run build`                | Production build                                                                                |
+| `npm run start`                | Run the production build                                                                        |
+| `npm run typecheck`            | `next typegen` + `tsc --noEmit`                                                                 |
+| `npm run lint`                 | ESLint                                                                                          |
+| `npm run test`                 | Vitest integration tests against the **real** local Postgres — requires the stack to be running |
+| `npm run test:e2e`             | Playwright smoke tests (builds and serves the app on port 3100)                                 |
+| `npm run verify`               | typecheck + lint + test + build — what CI runs                                                  |
+| `npm run db:start` / `db:stop` | Start/stop the local Supabase stack                                                             |
+| `npm run db:reset`             | Recreate the database, apply all migrations, load seed data                                     |
+| `npm run db:status`            | Print local service URLs and keys                                                               |
+| `npm run db:types`             | Regenerate `src/lib/supabase/database.types.ts` from the local schema                           |
+| `npm run db:backup`            | Manual backup (see below)                                                                       |
+| `npm run env:local`            | (Re)write `.env.local` from the running stack                                                   |
+| `npm run provision`            | Create an admin or delivery account                                                             |
 
 ## Migrations
 
@@ -246,7 +246,7 @@ a production database.
 ## SEO
 
 The brand is **Annai Fish World** (`https://annaifishworld.com`; formerly
-Annai Fish Stall), delivering within 5 km of its Mambakkam, Chennai store —
+Annai Fish World), delivering within 5 km of its Mambakkam, Chennai store —
 see `src/lib/site.ts`'s `SITE` constant for the single source of truth on
 name/address/phone/delivery radius.
 
@@ -302,4 +302,4 @@ repository, and none is required for local development:
   console screen each comes from, and which half is public vs. server-only.
   With none of this set, `requestFcmToken()` and `sendPushToProfile()` both
   no-op cleanly — verified by this project's own `npm run build`/`npm run
-  test`, which run with zero Firebase credentials present.
+test`, which run with zero Firebase credentials present.

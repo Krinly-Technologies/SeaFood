@@ -9,7 +9,7 @@ discoverability" entry for the itemized change list.
 ## 0. Business context (source of truth)
 
 - **Current brand:** Annai Fish World (`src/lib/site.ts`'s `SITE.name`)
-- **Historical name:** Annai Fish Stall (`SITE.historicalName` — kept visible
+- **Historical name:** Annai Fish World (`SITE.historicalName` — kept visible
   in copy and as `alternateName` in structured data, never silently dropped,
   so a customer who still knows the old name can find and recognize the
   business)
@@ -107,13 +107,13 @@ name turning up zero remaining references outside this file's own history).
 - **Brand rename, domain move, and real address** carried through
   everywhere: `SITE.name` is now "Annai Fish World" (matching the PWA
   manifest, which already said this — the one inconsistency flagged in the
-  prior pass), `SITE.historicalName` ("Annai Fish Stall") is kept visible in
+  prior pass), `SITE.historicalName` ("Annai Fish World") is kept visible in
   the founder-story copy and as `alternateName` in `Organization`/`Store`
   JSON-LD, the canonical domain is `https://annaifishworld.com`, and the
   real street address/pincode given for this business is in
   `localBusinessJsonLd()`'s `PostalAddress` (not fabricated — supplied
   directly for this business). A repo-wide grep confirms zero remaining
-  `annaifishstall.com` or stray "Annai Fish Stall"-as-primary-name references
+  `annaifishstall.com` or stray "Annai Fish World"-as-primary-name references
   in code.
 - **New `/delivery-areas` page**: real, indexable, in the sitemap. Pulls the
   store's actual address/phone (`store_profile`), actual opening hours
@@ -306,7 +306,7 @@ located in Mambakkam or Medavakkam itself** — the closest real, named leads
 were a seller in Madipakkam ("Fish Your Door Steep," a few km away, opening
 hours ~9 AM, 14 years in business per its own listing) and general city-wide
 online fish delivery services (e.g. aggregated via Swiggy Instamart) that
-list Medavakkam/Mambakkam among the areas they *say* they cover, with no
+list Medavakkam/Mambakkam among the areas they _say_ they cover, with no
 independent confirmation of actual service quality or real delivery radius
 there. This is a genuine opportunity, not a fabricated one: if there is truly
 no established local fish shop with its own strong Google Business Profile
@@ -322,7 +322,7 @@ single authoritative source — verify against an actual map before using any
 of these as a hard "within 5 km" claim): Medavakkam, Sithalapakkam (~2.3 km
 from Perumbakkam per one source), Perumbakkam, Sembakkam, Vengaivasal,
 Keelkattalai, Madipakkam, Pallikaranai, Nanmangalam (~6.4 km from
-Perumbakkam — likely *outside* a 5 km radius from Mambakkam, flagged here so
+Perumbakkam — likely _outside_ a 5 km radius from Mambakkam, flagged here so
 it is NOT used as a delivery-area claim). ([Perumbakkam overview](https://squareyards.com/vengaivasal-in-chennai-overview-4153), [Medavakkam, Wikipedia](https://en.wikipedia.org/wiki/Medavakkam))
 
 **No reliable source directly compares GBP's "Fish Market," "Seafood
@@ -347,19 +347,19 @@ invented here.
 Grounded in the real catalogue, the real 5 km limit, and the research above
 — not a guessed volume table.
 
-| Search intent | Target page |
-|---|---|
-| "fish shop near me" / "fish shop Mambakkam" (local, high intent) | `/delivery-areas` (new) and the homepage `/` |
-| "fresh fish online" / "buy fish online Chennai" | `/shop` |
-| "fresh prawns" / "prawns online Chennai" | `/shop/category/[prawns-slug]` |
-| "fresh crab" / "nandu online order" | `/shop/category/[crab-slug]` |
-| A specific species, English or Tamil (e.g. "seer fish," "vanjaram") | `/shop/[product-slug]` for that product |
-| "fish home delivery Mambakkam" / "seafood delivery near me" | `/delivery-areas` |
-| "meen kadai" / மீன் கடை (Tamil/transliterated brand-adjacent search) | Homepage `/` (carries `SITE.historicalName` as `alternateName`) |
-| Someone searching the old name, "Annai Fish Stall" | Homepage `/` and `Organization` JSON-LD's `alternateName` (already wired) — not a dedicated page, since that would read as duplicate content |
+| Search intent                                                        | Target page                                                                                                                                  |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| "fish shop near me" / "fish shop Mambakkam" (local, high intent)     | `/delivery-areas` (new) and the homepage `/`                                                                                                 |
+| "fresh fish online" / "buy fish online Chennai"                      | `/shop`                                                                                                                                      |
+| "fresh prawns" / "prawns online Chennai"                             | `/shop/category/[prawns-slug]`                                                                                                               |
+| "fresh crab" / "nandu online order"                                  | `/shop/category/[crab-slug]`                                                                                                                 |
+| A specific species, English or Tamil (e.g. "seer fish," "vanjaram")  | `/shop/[product-slug]` for that product                                                                                                      |
+| "fish home delivery Mambakkam" / "seafood delivery near me"          | `/delivery-areas`                                                                                                                            |
+| "meen kadai" / மீன் கடை (Tamil/transliterated brand-adjacent search) | Homepage `/` (carries `SITE.historicalName` as `alternateName`)                                                                              |
+| Someone searching the old name, "Annai Fish World"                   | Homepage `/` and `Organization` JSON-LD's `alternateName` (already wired) — not a dedicated page, since that would read as duplicate content |
 
 **Every one of these pages already exists and already has real metadata** —
-this mapping is what to write *content* for (section 9's 90-day plan), not a
+this mapping is what to write _content_ for (section 9's 90-day plan), not a
 list of pages still to build.
 
 ## 6. Google Business Profile — preparation checklist
@@ -424,6 +424,7 @@ site by itself), on: Google Business Profile (above), Justdial, Sulekha,
 IndiaMART (if applicable to a B2C seafood retailer), Facebook Page,
 Instagram bio link, Zomato/Swiggy if ever listed there for discovery (even
 without using them for fulfillment). Use exactly:
+
 - Name: Annai Fish World
 - Address: No. RM +5F2, Mambakkam - Medavakkam Main Rd, Mambakkam, Chennai,
   Tamil Nadu 600127
@@ -435,20 +436,20 @@ address) measurably dilutes the NAP-consistency signal.
 
 ## 8. Before/after SEO audit
 
-| Area | Before this pass | After |
-|---|---|---|
-| Domain | `annaifishstall.com` (mismatched with the PWA manifest's "Annai Fish World") | `annaifishworld.com`, consistent everywhere |
-| Brand name | Inconsistent ("Annai Fish Stall" in page titles/JSON-LD, "Annai Fish World" in the PWA manifest) | Resolved: "Annai Fish World" everywhere, "Annai Fish Stall" preserved as `alternateName`/founder-story copy |
-| Address in structured data | Generic "Chennai, Tamil Nadu," no street address | Real street address + pincode in `PostalAddress` |
-| Geo coordinates / opening hours in JSON-LD | None | Present on `/delivery-areas`, sourced live from the database, never fabricated |
-| Category browsing | Query-string only (`/shop?category=`), nothing distinct to index | Dedicated, crawlable `/shop/category/[slug]` pages |
-| Out-of-stock products | 404'd and vanished from the sitemap on every sellout | Stay live and indexed; only a real catalogue removal 404s |
-| Hyperlocal landing page | None | `/delivery-areas` — real zones, real hours, real address, directions link |
-| `robots.txt` | No preview-domain protection | Blocks all crawling on any non-production Vercel environment |
-| GA4/GTM | Not implemented | Fully wired, consent-gated, PII-free, excluded from `/admin`/`/rider`, inert until an ID is set |
-| IndexNow | Not implemented | Wired for create/update/unpublish/rename/bulk-publish, inert until a key is set |
-| Merchant Center feed | Not implemented | Live now at `/api/feeds/google-merchant`, no fabricated identifiers |
-| Search Console/Bing verification | Hardcoded, no mechanism | Configurable via two env vars |
+| Area                                       | Before this pass                                                                                 | After                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Domain                                     | `annaifishstall.com` (mismatched with the PWA manifest's "Annai Fish World")                     | `annaifishworld.com`, consistent everywhere                                                                 |
+| Brand name                                 | Inconsistent ("Annai Fish World" in page titles/JSON-LD, "Annai Fish World" in the PWA manifest) | Resolved: "Annai Fish World" everywhere, "Annai Fish World" preserved as `alternateName`/founder-story copy |
+| Address in structured data                 | Generic "Chennai, Tamil Nadu," no street address                                                 | Real street address + pincode in `PostalAddress`                                                            |
+| Geo coordinates / opening hours in JSON-LD | None                                                                                             | Present on `/delivery-areas`, sourced live from the database, never fabricated                              |
+| Category browsing                          | Query-string only (`/shop?category=`), nothing distinct to index                                 | Dedicated, crawlable `/shop/category/[slug]` pages                                                          |
+| Out-of-stock products                      | 404'd and vanished from the sitemap on every sellout                                             | Stay live and indexed; only a real catalogue removal 404s                                                   |
+| Hyperlocal landing page                    | None                                                                                             | `/delivery-areas` — real zones, real hours, real address, directions link                                   |
+| `robots.txt`                               | No preview-domain protection                                                                     | Blocks all crawling on any non-production Vercel environment                                                |
+| GA4/GTM                                    | Not implemented                                                                                  | Fully wired, consent-gated, PII-free, excluded from `/admin`/`/rider`, inert until an ID is set             |
+| IndexNow                                   | Not implemented                                                                                  | Wired for create/update/unpublish/rename/bulk-publish, inert until a key is set                             |
+| Merchant Center feed                       | Not implemented                                                                                  | Live now at `/api/feeds/google-merchant`, no fabricated identifiers                                         |
+| Search Console/Bing verification           | Hardcoded, no mechanism                                                                          | Configurable via two env vars                                                                               |
 
 ## 9. 90-day hyperlocal organic growth & keyword plan
 
@@ -457,6 +458,7 @@ priority plan grounded in the real catalogue, the real 5 km delivery limit,
 and section 4's (caveated) local research, not a keyword-volume report.
 
 **Days 1–30 — foundation, indexing, and the hyperlocal page**
+
 - Get indexed (sections 1–3) before anything else; content published before
   indexing is live is wasted effort.
 - Fill in `/delivery-areas`'s real data: confirm the admin has set the real
@@ -475,9 +477,10 @@ and section 4's (caveated) local research, not a keyword-volume report.
   (highest order volume — check `/admin/analytics`), not just categories.
 
 **Days 31–60 — structural depth, still hyperlocal**
+
 - Expand `/delivery-areas`'s copy with real, verified detail on each nearby
   locality actually within the 5 km radius (confirm each against an actual
-  map first — section 4 flagged Nanmangalam as likely *outside* 5 km; don't
+  map first — section 4 flagged Nanmangalam as likely _outside_ 5 km; don't
   repeat that mistake with any other name) — real, distinct content per
   locality mentioned, never a mass-produced near-duplicate page per suburb.
 - Add FAQ content addressing real recurring customer questions (cutting
@@ -492,6 +495,7 @@ and section 4's (caveated) local research, not a keyword-volume report.
   linked from the footer (done) and ideally the homepage too.
 
 **Days 61–90 — measurement and iteration**
+
 - With GA4 live (section 2), identify which organic landing pages actually
   convert to `begin_checkout`/`purchase`, not just traffic — prioritize
   further content investment on categories/products that convert, not just

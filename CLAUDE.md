@@ -6,7 +6,7 @@ after Phase 1. Read this before touching the database layer or auth.
 ## What this is
 
 Annai Fish World is a D2C seafood commerce platform extending the existing
-"Annai Fish Stall" marketing site (`src/app/page.tsx` and friends — preserved
+"Annai Fish World" marketing site (`src/app/page.tsx` and friends — preserved
 as-is, do not rebuild it). Phase 1 ("Foundation & Commerce Engine") adds:
 identity/roles, catalogue, inventory, delivery zones/slots, and the checkout
 reservation foundation. See `PLAN.md` for phase scope and progress.
@@ -40,7 +40,7 @@ fully optional — every workflow works with it unset. See `PLAN.md`.
 - **`is_admin()` must never be trusted via `current_user` from inside a
   `SECURITY DEFINER` function — use `is_privileged_connection()`'s
   `session_user` + `auth.role()` check instead.** `current_user` becomes the
-  function's *owner* (`postgres`, since migrations run as `postgres`) for the
+  function's _owner_ (`postgres`, since migrations run as `postgres`) for the
   whole duration of a `SECURITY DEFINER` call, regardless of who actually
   invoked it. Since nearly every admin-gated RPC in this codebase (`confirm_reservation`,
   `cancel_order`, `admin_set_role`, `admin_upsert_delivery_zone`, ...) is itself
@@ -65,7 +65,7 @@ fully optional — every workflow works with it unset. See `PLAN.md`.
 - **Postgres is the authorization boundary**, not the frontend. Row Level
   Security policies plus `SECURITY DEFINER` RPC functions are what actually
   stop an attacker. `src/proxy.ts` (Next 16's renamed middleware) does
-  *routing*, not security — it reads JWT claims that can be stale (a
+  _routing_, not security — it reads JWT claims that can be stale (a
   deactivated session) and exists only to redirect people to a page they can
   use, never to gate data access. The real check for every page is
   `src/lib/auth/dal.ts`'s `requireRole`/`requireAdmin`, which re-reads
@@ -78,7 +78,7 @@ fully optional — every workflow works with it unset. See `PLAN.md`.
 - **One stock pool per product, not per variant.** `product_stock` has a
   single row per `product_id`. A 500 g pack and a 1 kg pack of the same fish
   both draw from that one row (`reserve_checkout`'s `v_need = pack_weight_g *
-  quantity`, deducted from the product's `available_g`). Do not add
+quantity`, deducted from the product's `available_g`). Do not add
   per-variant stock — that was the spec's explicit "avoid duplicating
   inventory per variant" requirement, and FIFO batch draw-down
   (`consume_inventory_fifo`) depends on it.
@@ -93,7 +93,7 @@ fully optional — every workflow works with it unset. See `PLAN.md`.
   (`src/lib/supabase/{client,server,admin}.ts`, `src/proxy.ts`) reads only
   the resolved value, never the raw env var — so a new call site should do
   the same rather than reading `process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY`
-  directly. Never rename a modern key's *value* onto a legacy-named env var
+  directly. Never rename a modern key's _value_ onto a legacy-named env var
   (or vice versa) to dodge this — that was explicitly rejected in favor of
   real dual support, because the two formats are not interchangeable at the
   byte level (one is a JWT, one is not) even though both are accepted as
@@ -118,15 +118,16 @@ fully optional — every workflow works with it unset. See `PLAN.md`.
   `inventory_batches` specifically because `received_at` alone ties within a
   transaction (`now()` is constant inside one transaction) — it is the FIFO
   tiebreaker, not decoration.
+
 - **Impossible cutting options are a database fact, not a UI validation.** The
   composite foreign key `order_items (product_id, cutting_option_id) →
-  product_cutting_options (product_id, cutting_option_id)` makes an
+product_cutting_options (product_id, cutting_option_id)` makes an
   unsupported cut a constraint violation, not an application bug waiting to
   happen. `reserve_checkout` also checks it explicitly first, purely to return
   a readable error message before the FK would reject it.
 - **`custom_access_token_hook` must stay `security definer`.** GoTrue calls it
   as `supabase_auth_admin`, a role with no RLS bypass. Without `security
-  definer` the function's `SELECT` against `profiles` is silently filtered to
+definer` the function's `SELECT` against `profiles` is silently filtered to
   zero rows by `profiles_select_self_or_admin`, and every session gets the
   `'customer'` claim default regardless of real role — this exact regression
   shipped once during Phase 1 and was only caught by the Playwright admin-login
@@ -189,7 +190,7 @@ fully optional — every workflow works with it unset. See `PLAN.md`.
   Never edit a migration that has shipped; add a new one. Filenames are
   `YYYYMMDDHHMMSS_description.sql`, applied in order by `supabase db reset`.
 - **Every `SECURITY DEFINER` function pins `set search_path = pg_catalog,
-  public[, extensions]`** and is granted to the narrowest role that needs it
+public[, extensions]`** and is granted to the narrowest role that needs it
   (`revoke all from public, anon` then explicit `grant ... to authenticated`
   or similar). Follow this pattern for any new one.
 - **Server vs. client boundary:** a module that imports `"server-only"` (every

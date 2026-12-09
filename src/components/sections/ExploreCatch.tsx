@@ -47,7 +47,7 @@ export default function ExploreCatch({ categories }: { categories: StorefrontCat
           </h2>
           <p className="max-w-md text-sm text-ink-soft sm:text-base">
             Fresh from the Chennai coast — chosen, cleaned, and handed over by
-            Annai Fish Stall.
+            Annai Fish World.
           </p>
         </motion.div>
 

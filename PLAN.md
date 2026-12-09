@@ -11,6 +11,7 @@ checkout reservation foundation (reservation + order rows, but no live
 payment capture).
 
 **Done:**
+
 - [x] Identity: Customer (email/password + Google OAuth wiring, browse
       without auth), Admin (email/password, TOTP MFA enroll/verify, no public
       registration), Delivery (admin-provisioned, no public registration).
@@ -62,6 +63,7 @@ Customer-facing storefront on top of Phase 1's catalogue/delivery/reservation
 foundation, Cash on Delivery only (no Razorpay — deferred to Phase 4+).
 
 **Done:**
+
 - [x] Storefront: `/shop` (category tabs, EN search, live catalogue),
       `/shop/[slug]` product detail (weight variants, cutting options,
       gross/net weight transparency, related products), persisted guest
@@ -96,7 +98,7 @@ foundation, Cash on Delivery only (no Razorpay — deferred to Phase 4+).
 - [x] Full `npm run verify` (typecheck + lint + test + build) green.
 
 **Critical fix landed in this phase:** `is_admin()` previously resolved
-`true` for *any* caller once invoked from inside a `SECURITY DEFINER`
+`true` for _any_ caller once invoked from inside a `SECURITY DEFINER`
 function, because `current_user` becomes the function's owner (`postgres`)
 during execution — a real, previously-undetected privilege-escalation bug
 affecting every admin-gated RPC since Phase 1. Fixed via `session_user` +
@@ -119,6 +121,7 @@ Admin fulfilment, dispatch and COD settlement on top of Phase 1's
 order pipeline.
 
 **Done:**
+
 - [x] Order fulfilment: `/admin/dispatch` (slot picker, consolidated prep
       quantities/cutting instructions across a slot, rider load, deterministic
       nearest-neighbour `suggest_rider_assignments` with admin approve/
@@ -126,8 +129,7 @@ order pipeline.
       printable label), reschedule/return-undeliverable actions on the order
       detail page, `/admin/orders` narrow-viewport card list.
 - [x] Dispatch funnel is derived, not a new enum: Preparing = `preparing`;
-      Packed = `ready_for_dispatch` + no rider; Assigned = `ready_for_dispatch`
-      + a rider; Out for Delivery = `dispatched`; Delivered = `delivered`.
+      Packed = `ready_for_dispatch` + no rider; Assigned = `ready_for_dispatch` + a rider; Out for Delivery = `dispatched`; Delivered = `delivered`.
 - [x] Security: closed the direct admin `dispatched → delivered` bypass
       (`admin_update_order_status` no longer allows it). Completing a delivery
       now requires PIN verification (`rider_confirm_delivery`) or the audited
@@ -202,6 +204,7 @@ No new phase number — this is additive completion of Phase 2/3 scope, not a
 new backend capability tier.
 
 **Done:**
+
 - [x] Merchandising CMS (`/admin/storefront`): banners with campaign
       scheduling (`start_at`/`end_at`), collections, category imagery — all
       already wired from an earlier pass and reconfirmed working here.
@@ -265,6 +268,7 @@ and fully integrated — no code paths left referencing a placeholder for any
 of them.
 
 **Done:**
+
 - [x] Cutting-option photography wired into the product customization panel
       (`AddToCartPanel.tsx`): each cutting-preference pill now shows a real
       thumbnail, mapped from `cutting_options.code` via `cuttingOptionImage()`
@@ -313,6 +317,7 @@ storefront. See [`SEO_SETUP.md`](./SEO_SETUP.md) for the full external
 checklist and 90-day keyword strategy.
 
 **Done:**
+
 - [x] Dynamic, database-driven `sitemap.ts`/`robots.ts` — every active
       category and active+available product appears automatically with a
       real `lastModified`; the transactional/admin surface is disallowed in
@@ -345,7 +350,7 @@ checklist and 90-day keyword strategy.
       position, not just first; `/shop?category=x` canonicalizes onto
       `/shop/category/x` instead of the generic `/shop`.
 - [x] Brand/domain move: `SITE.name` is "Annai Fish World" (matching the PWA
-      manifest), `SITE.historicalName` "Annai Fish Stall" preserved as
+      manifest), `SITE.historicalName` "Annai Fish World" preserved as
       `alternateName` and in founder-story copy, domain moved to
       `https://annaifishworld.com`, real street address/pincode added to
       `localBusinessJsonLd()`. Zero remaining `annaifishstall.com` references

@@ -41,7 +41,7 @@ export default function Nav() {
         >
           <Image
             src="/assets/brand/logo.jpeg"
-            alt="Annai Fish Stall logo"
+            alt="Annai Fish World logo"
             width={38}
             height={38}
             className="h-9 w-9 rounded-full object-cover ring-1 ring-ink/10"
@@ -51,7 +51,7 @@ export default function Nav() {
               scrolled || open ? "text-ink" : "text-ivory drop-shadow-sm"
             }`}
           >
-            Annai Fish Stall
+            Annai Fish World
           </span>
         </Link>
 

@@ -217,7 +217,7 @@ export default function HeroCatchScene() {
           transition={{ duration: 0.9, delay: 0.1, ease: "easeOut" }}
           className="mt-4 font-display text-[12vw] font-medium leading-none tracking-tight text-ivory drop-shadow-[0_2px_18px_rgba(16,60,70,0.45)] sm:text-[7.5vw] md:text-6xl lg:text-7xl"
         >
-          Annai Fish Stall
+          Annai Fish World
         </motion.h1>
 
         <motion.p
