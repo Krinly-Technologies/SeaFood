@@ -16,13 +16,20 @@ export async function listZones() {
 
   if (error) throw new Error(`Could not load delivery zones: ${error.message}`);
 
-  // `boundary` / `center` come back as GeoJSON-ish objects. The admin list only
-  // needs to know which kind of rule a zone uses, so reduce them here rather
-  // than shipping geometry to the client.
-  return data.map(({ boundary, center, ...zone }) => ({
-    ...zone,
-    shape: boundary ? ("polygon" as const) : center ? ("radius" as const) : ("none" as const),
-  }));
+  // `boundary` / `center` come back from PostgREST as GeoJSON objects
+  // already (geography columns serialize that way) — reshaped here so the
+  // admin zone editor's map picker (src/components/admin/ZoneMapPicker.tsx)
+  // can pre-populate an existing zone's geometry.
+  return data.map(({ boundary, center, ...zone }) => {
+    const centerPoint = center as { coordinates: [number, number] } | null;
+    return {
+      ...zone,
+      shape: boundary ? ("polygon" as const) : center ? ("radius" as const) : ("none" as const),
+      center_lat: centerPoint?.coordinates[1] ?? null,
+      center_lng: centerPoint?.coordinates[0] ?? null,
+      boundary_geojson: boundary ? JSON.stringify(boundary) : null,
+    };
+  });
 }
 
 export async function listSlotTemplates() {

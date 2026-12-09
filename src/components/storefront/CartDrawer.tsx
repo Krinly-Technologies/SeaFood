@@ -80,7 +80,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const markMounted = () => setMounted(true);
+    markMounted();
   }, []);
 
   useEffect(() => {

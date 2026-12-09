@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import dynamic from "next/dynamic";
 
 import { SubmitButton } from "@/components/admin/ActionForm";
-import { Field, Input, Label, Select, Textarea } from "@/components/ui/field";
+import { Field, Input, Label, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/surfaces";
 import {
   saveClosure,
@@ -19,6 +20,15 @@ import { DAY_NAMES, paiseToRupees } from "@/lib/format";
 const rupees = (paise: number | null | undefined) =>
   paise === null || paise === undefined ? "" : String(paiseToRupees(paise));
 
+const RadiusZoneMap = dynamic(
+  () => import("./ZoneMapPicker").then((m) => m.RadiusZoneMap),
+  { ssr: false, loading: () => <div className="h-80 w-full animate-pulse rounded-xl bg-surface-muted" /> },
+);
+const PolygonZoneMap = dynamic(
+  () => import("./ZoneMapPicker").then((m) => m.PolygonZoneMap),
+  { ssr: false, loading: () => <div className="h-80 w-full animate-pulse rounded-xl bg-surface-muted" /> },
+);
+
 export function ZoneForm({
   initial,
 }: {
@@ -27,6 +37,9 @@ export function ZoneForm({
     name: string;
     description: string | null;
     radius_m: number | null;
+    center_lat: number | null;
+    center_lng: number | null;
+    boundary_geojson: string | null;
     delivery_fee_paise: number;
     min_order_paise: number;
     max_orders_per_slot: number | null;
@@ -38,6 +51,18 @@ export function ZoneForm({
   const [state, formAction] = useActionState(saveZone, undefined);
   const [shape, setShape] = useState<"radius" | "polygon">(
     initial?.shape === "polygon" ? "polygon" : "radius",
+  );
+  // Defaults to the same Chennai coordinate the map starts centred on (see
+  // CHENNAI_CENTER in ZoneMapPicker.tsx) rather than null, so a zone created
+  // without ever touching the map still submits a real point instead of an
+  // empty string that z.coerce.number() would silently read as 0,0.
+  const [center, setCenter] = useState({
+    lat: initial?.center_lat ?? 12.9716,
+    lng: initial?.center_lng ?? 80.19,
+    radiusM: initial?.radius_m ?? 3000,
+  });
+  const [boundaryGeoJson, setBoundaryGeoJson] = useState<string | null>(
+    initial?.boundary_geojson ?? null,
   );
 
   return (
@@ -59,7 +84,7 @@ export function ZoneForm({
           Serviceable area
         </legend>
         <p className="text-xs text-text-muted">
-          Checked with PostGIS. No map provider or paid API is involved.
+          Drawn on an OpenStreetMap tile — free, no API key, checked server-side with PostGIS.
         </p>
 
         <Field label="Defined by" htmlFor="shape" required>
@@ -69,58 +94,47 @@ export function ZoneForm({
             onChange={(event) => setShape(event.target.value as "radius" | "polygon")}
           >
             <option value="radius">A radius around a point</option>
-            <option value="polygon">A drawn boundary (GeoJSON)</option>
+            <option value="polygon">A drawn boundary</option>
           </Select>
         </Field>
 
         {shape === "radius" ? (
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field
-              label="Centre latitude"
-              htmlFor="center_lat"
-              required
-              errors={state?.fieldErrors?.center_lat}
-            >
-              <Input name="center_lat" type="number" step="any" placeholder="13.0827" />
-            </Field>
-            <Field
-              label="Centre longitude"
-              htmlFor="center_lng"
-              required
-              errors={state?.fieldErrors?.center_lng}
-            >
-              <Input name="center_lng" type="number" step="any" placeholder="80.2707" />
-            </Field>
-            <Field
-              label="Radius"
-              htmlFor="radius_m"
-              hint="Metres"
-              required
-              errors={state?.fieldErrors?.radius_m}
-            >
-              <Input
-                name="radius_m"
-                type="number"
-                min="1"
-                defaultValue={initial?.radius_m ?? 6000}
-              />
-            </Field>
-          </div>
-        ) : (
-          <Field
-            label="Boundary GeoJSON"
-            htmlFor="boundary_geojson"
-            hint="A Polygon or MultiPolygon, as exported by any map drawing tool."
-            required
-            errors={state?.fieldErrors?.boundary_geojson}
-          >
-            <Textarea
-              name="boundary_geojson"
-              rows={5}
-              className="font-mono text-xs"
-              placeholder='{"type":"Polygon","coordinates":[[[80.27,13.10],[80.32,13.10],[80.32,13.15],[80.27,13.15],[80.27,13.10]]]}'
+          <>
+            <input type="hidden" name="center_lat" value={center.lat ?? ""} />
+            <input type="hidden" name="center_lng" value={center.lng ?? ""} />
+            <input type="hidden" name="radius_m" value={center.radiusM} />
+            {(state?.fieldErrors?.center_lat ||
+              state?.fieldErrors?.center_lng ||
+              state?.fieldErrors?.radius_m) && (
+              <p className="text-xs text-danger">
+                {state.fieldErrors.center_lat?.[0] ??
+                  state.fieldErrors.center_lng?.[0] ??
+                  state.fieldErrors.radius_m?.[0]}
+              </p>
+            )}
+            <RadiusZoneMap
+              lat={center.lat}
+              lng={center.lng}
+              radiusM={center.radiusM}
+              onChange={(next) => setCenter(next)}
             />
-          </Field>
+            <p className="text-xs text-text-muted">
+              {center.lat !== null && center.lng !== null
+                ? `Centre ${center.lat.toFixed(5)}, ${center.lng.toFixed(5)} · ${(center.radiusM / 1000).toFixed(2)} km radius`
+                : "Click the map to place this zone's centre."}
+            </p>
+          </>
+        ) : (
+          <>
+            <input type="hidden" name="boundary_geojson" value={boundaryGeoJson ?? ""} />
+            {state?.fieldErrors?.boundary_geojson && (
+              <p className="text-xs text-danger">{state.fieldErrors.boundary_geojson[0]}</p>
+            )}
+            <PolygonZoneMap
+              initialGeoJson={initial?.boundary_geojson ?? null}
+              onChange={setBoundaryGeoJson}
+            />
+          </>
         )}
       </fieldset>
 
