@@ -49,7 +49,7 @@ export default function RiderTrackingMap({ riderProfileId }: { riderProfileId: s
 
       if (!active) return;
       setPosition(
-        data && data.lat !== null && data.lng !== null
+        data && data.lat !== null && data.lng !== null && data.updated_at !== null
           ? { lat: data.lat, lng: data.lng, updatedAt: data.updated_at }
           : null,
       );

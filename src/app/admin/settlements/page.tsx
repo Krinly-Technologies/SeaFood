@@ -49,7 +49,7 @@ export default async function AdminSettlementsPage() {
                   <span className="numeric text-base font-semibold text-text-strong">
                     {formatPaise(balance.uncollected_cash_paise ?? 0)}
                   </span>
-                  {(balance.uncollected_cash_paise ?? 0) > 0 && (
+                  {(balance.uncollected_cash_paise ?? 0) > 0 && balance.rider_profile_id && (
                     <CreateSettlementButton riderProfileId={balance.rider_profile_id} />
                   )}
                 </div>

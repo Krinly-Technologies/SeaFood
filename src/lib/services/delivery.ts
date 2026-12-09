@@ -5,31 +5,33 @@ import { createClient } from "@/lib/supabase/server";
 export async function listZones() {
   const supabase = await createClient();
 
+  // `boundary`/`center` are `geography` columns — PostgREST serializes those
+  // as raw EWKB hex text, not parsed GeoJSON, so they're read here through
+  // the delivery_zone_center_lat/_lng/_boundary_geojson computed columns
+  // (20261209000400_fix_delivery_zone_geometry_computed_columns.sql)
+  // instead, which still runs after delivery_zones_select_public's RLS row
+  // filter (unlike a view, which would run as the view owner and bypass it).
   const { data, error } = await supabase
     .from("delivery_zones")
     .select(
       `id, name, description, radius_m, delivery_fee_paise, min_order_paise,
-       max_orders_per_slot, sort_order, is_active, boundary, center`,
+       max_orders_per_slot, sort_order, is_active,
+       center_lat:delivery_zone_center_lat, center_lng:delivery_zone_center_lng,
+       boundary_geojson:delivery_zone_boundary_geojson`,
     )
     .order("sort_order")
     .order("name");
 
   if (error) throw new Error(`Could not load delivery zones: ${error.message}`);
 
-  // `boundary` / `center` come back from PostgREST as GeoJSON objects
-  // already (geography columns serialize that way) — reshaped here so the
-  // admin zone editor's map picker (src/components/admin/ZoneMapPicker.tsx)
-  // can pre-populate an existing zone's geometry.
-  return data.map(({ boundary, center, ...zone }) => {
-    const centerPoint = center as { coordinates: [number, number] } | null;
-    return {
-      ...zone,
-      shape: boundary ? ("polygon" as const) : center ? ("radius" as const) : ("none" as const),
-      center_lat: centerPoint?.coordinates[1] ?? null,
-      center_lng: centerPoint?.coordinates[0] ?? null,
-      boundary_geojson: boundary ? JSON.stringify(boundary) : null,
-    };
-  });
+  return data.map((zone) => ({
+    ...zone,
+    shape: zone.boundary_geojson
+      ? ("polygon" as const)
+      : zone.radius_m !== null
+        ? ("radius" as const)
+        : ("none" as const),
+  }));
 }
 
 export async function listSlotTemplates() {
