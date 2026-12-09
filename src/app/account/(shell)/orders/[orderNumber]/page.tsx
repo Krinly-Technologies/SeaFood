@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, KeyRound } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/admin/ActionForm";
@@ -43,7 +43,7 @@ export default async function MyOrderDetailPage({
   const result = await getMyOrder(orderNumber);
   if (!result) notFound();
 
-  const { order, items, events } = result;
+  const { order, items, events, deliveryPin } = result;
   const canSelfCancel = order.status === "confirmed";
   const isCancelled = order.status === "cancelled";
 
@@ -133,6 +133,27 @@ export default async function MyOrderDetailPage({
           </div>
         </CardBody>
       </Card>
+
+      {deliveryPin && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <KeyRound className="size-5 text-ink/60" />
+              <CardTitle>Your delivery PIN</CardTitle>
+            </div>
+          </CardHeader>
+          <CardBody className="space-y-2 text-sm">
+            <p className="text-3xl font-semibold tracking-[0.3em] text-text-strong">
+              {deliveryPin}
+            </p>
+            <p className="text-text-muted">
+              Give this code to your rider when they arrive — it confirms the
+              delivery is really yours. Don&apos;t share it with anyone before
+              then.
+            </p>
+          </CardBody>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

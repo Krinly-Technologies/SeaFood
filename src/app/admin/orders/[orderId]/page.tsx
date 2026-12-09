@@ -4,7 +4,11 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/admin/ActionForm";
-import { ForceConfirmDeliveryForm, ReturnUndeliverableForm, RescheduleOrderForm } from "@/components/admin/DispatchForms";
+import {
+  ForceConfirmDeliveryForm,
+  ReturnUndeliverableForm,
+  RescheduleOrderForm,
+} from "@/components/admin/DispatchForms";
 import {
   Badge,
   Card,
@@ -15,8 +19,16 @@ import {
 } from "@/components/ui/surfaces";
 import { requireAdmin } from "@/lib/auth/dal";
 import { adminIssueDeliveryPinAction } from "@/lib/actions/dispatch";
-import { adminAdvanceOrderStatus, adminCancelOrder } from "@/lib/actions/orders";
-import { formatBusinessDate, formatPaise, formatSlotWindow, formatTimestamp } from "@/lib/format";
+import {
+  adminAdvanceOrderStatus,
+  adminCancelOrder,
+} from "@/lib/actions/orders";
+import {
+  formatBusinessDate,
+  formatPaise,
+  formatSlotWindow,
+  formatTimestamp,
+} from "@/lib/format";
 import { getAdminOrder } from "@/lib/services/orders";
 import { listNearbySlots } from "@/lib/services/dispatch";
 
@@ -42,8 +54,13 @@ export default async function AdminOrderDetailPage({
 
   const { order, items, events } = result;
   const nextLabel = NEXT_LABEL[order.status];
-  const canCancel = order.status !== "cancelled" && order.status !== "delivered" && order.status !== "dispatched";
-  const nearbySlots = order.slot_date ? await listNearbySlots(order.slot_date) : [];
+  const canCancel =
+    order.status !== "cancelled" &&
+    order.status !== "delivered" &&
+    order.status !== "dispatched";
+  const nearbySlots = order.slot_date
+    ? await listNearbySlots(order.slot_date)
+    : [];
   const candidateSlots = nearbySlots.map((s) => ({
     slot_id: s.id,
     label: `${formatBusinessDate(s.slot_date)} · ${formatSlotWindow(s.start_time, s.end_time)}`,
@@ -51,7 +68,10 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text-strong">
+      <Link
+        href="/admin/orders"
+        className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text-strong"
+      >
         <ArrowLeft className="size-4" /> Orders
       </Link>
 
@@ -59,7 +79,10 @@ export default async function AdminOrderDetailPage({
         title={`Order ${order.order_number}`}
         description={`Placed ${formatTimestamp(order.placed_at)} · ${order.source === "online" ? "Online" : "Manual"}`}
         actions={
-          <Link href={`/admin/orders/${order.id}/label`} className="text-sm text-text-muted hover:text-text-strong">
+          <Link
+            href={`/admin/orders/${order.id}/label`}
+            className="text-sm text-text-muted hover:text-text-strong"
+          >
             Packing label
           </Link>
         }
@@ -69,13 +92,24 @@ export default async function AdminOrderDetailPage({
         <Card>
           <CardHeader>
             <CardTitle>Status</CardTitle>
-            <Badge tone={order.status === "cancelled" ? "danger" : order.status === "delivered" ? "success" : "accent"}>
+            <Badge
+              tone={
+                order.status === "cancelled"
+                  ? "danger"
+                  : order.status === "delivered"
+                    ? "success"
+                    : "accent"
+              }
+            >
               {order.status.replace(/_/g, " ")}
             </Badge>
           </CardHeader>
           <CardBody className="space-y-3 text-sm">
             <p className="text-text-muted">
-              Payment: <span className="font-medium text-text-strong">{order.payment_status}</span>
+              Payment:{" "}
+              <span className="font-medium text-text-strong">
+                {order.payment_status}
+              </span>
             </p>
             <div className="flex flex-wrap gap-2">
               {nextLabel && (
@@ -96,33 +130,69 @@ export default async function AdminOrderDetailPage({
                   Cancel order
                 </ActionForm>
               )}
-              {(order.status === "ready_for_dispatch" || order.status === "dispatched") && (
-                <ActionForm action={adminIssueDeliveryPinAction} fields={{ order_id: order.id }} variant="subtle">
-                  Issue delivery PIN
+              {(order.status === "ready_for_dispatch" ||
+                order.status === "dispatched") && (
+                <ActionForm
+                  action={adminIssueDeliveryPinAction}
+                  fields={{ order_id: order.id }}
+                  variant="subtle"
+                >
+                  Regenerate delivery PIN
                 </ActionForm>
               )}
             </div>
+            {(order.status === "ready_for_dispatch" ||
+              order.status === "dispatched") && (
+              <p className="text-xs text-text-faint">
+                The customer already sees this PIN on their own order page —
+                only use &quot;Regenerate&quot; if they lost it or you need to
+                read it out yourself.
+              </p>
+            )}
             {order.rider_profile_id && (
               <p className="text-text-muted">
-                Rider: <span className="font-medium text-text-strong">{order.delivery_personnel?.code}</span>
+                Rider:{" "}
+                <span className="font-medium text-text-strong">
+                  {order.delivery_personnel?.code}
+                </span>
               </p>
             )}
             {order.cod_collected_paise !== null && (
               <p className="text-text-muted">
-                Cash collected: <span className="font-medium text-text-strong">{formatPaise(order.cod_collected_paise)}</span>
+                Cash collected:{" "}
+                <span className="font-medium text-text-strong">
+                  {formatPaise(order.cod_collected_paise)}
+                </span>
                 {order.cod_collected_paise < order.total_paise && (
-                  <span className="text-warning"> · {formatPaise(order.total_paise - order.cod_collected_paise)} short</span>
+                  <span className="text-warning">
+                    {" "}
+                    ·{" "}
+                    {formatPaise(
+                      order.total_paise - order.cod_collected_paise,
+                    )}{" "}
+                    short
+                  </span>
                 )}
               </p>
             )}
             {order.status === "dispatched" && (
               <div className="space-y-2 border-t border-line pt-3">
-                <p className="text-xs font-medium text-text-muted">Out for delivery</p>
-                <ForceConfirmDeliveryForm orderId={order.id} totalPaise={order.total_paise} />
+                <p className="text-xs font-medium text-text-muted">
+                  Out for delivery
+                </p>
+                <ForceConfirmDeliveryForm
+                  orderId={order.id}
+                  totalPaise={order.total_paise}
+                />
                 <details className="text-xs">
-                  <summary className="cursor-pointer text-text-muted">Failed delivery?</summary>
+                  <summary className="cursor-pointer text-text-muted">
+                    Failed delivery?
+                  </summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    <RescheduleOrderForm orderId={order.id} candidateSlots={candidateSlots} />
+                    <RescheduleOrderForm
+                      orderId={order.id}
+                      candidateSlots={candidateSlots}
+                    />
                     <ReturnUndeliverableForm orderId={order.id} />
                   </div>
                 </details>
@@ -136,7 +206,9 @@ export default async function AdminOrderDetailPage({
             <CardTitle>Customer & delivery</CardTitle>
           </CardHeader>
           <CardBody className="space-y-1.5 text-sm">
-            <p className="font-medium text-text-strong">{order.recipient_name}</p>
+            <p className="font-medium text-text-strong">
+              {order.recipient_name}
+            </p>
             <p className="text-text-muted">{order.recipient_phone}</p>
             <p className="text-text-muted">
               {order.address_line1}
@@ -146,7 +218,8 @@ export default async function AdminOrderDetailPage({
             {order.slot_date && (
               <p className="text-text-muted">
                 {formatBusinessDate(order.slot_date)} ·{" "}
-                {formatSlotWindow(order.slot_start_time!, order.slot_end_time!)} · {order.zone_name}
+                {formatSlotWindow(order.slot_start_time!, order.slot_end_time!)}{" "}
+                · {order.zone_name}
               </p>
             )}
             {order.customer_note && (
@@ -169,7 +242,9 @@ export default async function AdminOrderDetailPage({
                 {item.quantity} × {item.product_name_en} ({item.variant_label}
                 {item.cutting_name ? `, ${item.cutting_name}` : ""})
               </span>
-              <span className="font-medium text-text-strong">{formatPaise(item.line_total_paise)}</span>
+              <span className="font-medium text-text-strong">
+                {formatPaise(item.line_total_paise)}
+              </span>
             </div>
           ))}
           <div className="space-y-1 border-t border-line pt-3 text-sm">
@@ -183,7 +258,9 @@ export default async function AdminOrderDetailPage({
             </div>
             {order.discount_paise > 0 && (
               <div className="flex justify-between text-success">
-                <span>Coupon {order.coupon_code ? `(${order.coupon_code})` : ""}</span>
+                <span>
+                  Coupon {order.coupon_code ? `(${order.coupon_code})` : ""}
+                </span>
                 <span>−{formatPaise(order.discount_paise)}</span>
               </div>
             )}

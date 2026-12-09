@@ -1218,6 +1218,7 @@ export type Database = {
           locked_until: string | null
           order_id: string
           pin_hash: string
+          pin_plain: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1228,6 +1229,7 @@ export type Database = {
           locked_until?: string | null
           order_id: string
           pin_hash: string
+          pin_plain?: string | null
         }
         Update: {
           attempt_count?: number
@@ -1237,6 +1239,7 @@ export type Database = {
           locked_until?: string | null
           order_id?: string
           pin_hash?: string
+          pin_plain?: string | null
         }
         Relationships: [
           {
@@ -3202,6 +3205,10 @@ export type Database = {
         Returns: number
       }
       expire_stale_reservations: { Args: { p_limit?: number }; Returns: number }
+      generate_delivery_pin_internal: {
+        Args: { p_order_id: string }
+        Returns: string
+      }
       get_free_delivery_threshold: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3213,6 +3220,7 @@ export type Database = {
           product_id: string
         }[]
       }
+      get_my_delivery_pin: { Args: { p_order_id: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_delivery: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_privileged_connection: {

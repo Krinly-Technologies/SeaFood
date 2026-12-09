@@ -17,7 +17,9 @@ const NEAR_A = { lat: 13.0827, lng: 80.2707 };
 const NEAR_B = { lat: 13.0831, lng: 80.2711 }; // a few hundred metres from NEAR_A
 
 async function placeOrder(
-  customerClient: Awaited<ReturnType<typeof createEphemeralCustomers>>[number]["client"],
+  customerClient: Awaited<
+    ReturnType<typeof createEphemeralCustomers>
+  >[number]["client"],
   opts: {
     slotId: string;
     variantId: string;
@@ -27,32 +29,45 @@ async function placeOrder(
     markPaid?: boolean;
   },
 ) {
-  const { data: reserved, error: reserveError } = await customerClient.rpc("reserve_checkout", {
-    p_idempotency_key: makeIdempotencyKey(),
-    p_slot_id: opts.slotId,
-    p_zone_id: SEEDED.zoneCentralId,
-    p_items: [{ variant_id: opts.variantId, quantity: 1, cutting_option_id: "" }],
-  });
+  const { data: reserved, error: reserveError } = await customerClient.rpc(
+    "reserve_checkout",
+    {
+      p_idempotency_key: makeIdempotencyKey(),
+      p_slot_id: opts.slotId,
+      p_zone_id: SEEDED.zoneCentralId,
+      p_items: [
+        { variant_id: opts.variantId, quantity: 1, cutting_option_id: "" },
+      ],
+    },
+  );
   if (reserveError) throw reserveError;
 
-  const { data: order, error: confirmError } = await customerClient.rpc("confirm_reservation", {
-    p_reservation_id: reserved.reservation_id,
-    p_recipient_name: opts.name,
-    p_recipient_phone: "+919000000010",
-    p_lat: opts.lat,
-    p_lng: opts.lng,
-    // Several of these dispatch-focused fixtures place more COD orders for one
-    // ephemeral customer than the Phase 2 outstanding-COD-orders cap allows —
-    // that cap isn't what's under test here, so mark them paid up front.
-    p_mark_paid: opts.markPaid ?? false,
-  });
+  const { data: order, error: confirmError } = await customerClient.rpc(
+    "confirm_reservation",
+    {
+      p_reservation_id: reserved.reservation_id,
+      p_recipient_name: opts.name,
+      p_recipient_phone: "+919000000010",
+      p_lat: opts.lat,
+      p_lng: opts.lng,
+      // Several of these dispatch-focused fixtures place more COD orders for one
+      // ephemeral customer than the Phase 2 outstanding-COD-orders cap allows —
+      // that cap isn't what's under test here, so mark them paid up front.
+      p_mark_paid: opts.markPaid ?? false,
+    },
+  );
   if (confirmError) throw confirmError;
 
   return order as { order_id: string; total_paise: number };
 }
 
-async function issuePin(adminClient: Awaited<ReturnType<typeof signIn>>["client"], orderId: string) {
-  const { data, error } = await adminClient.rpc("issue_delivery_pin", { p_order_id: orderId });
+async function issuePin(
+  adminClient: Awaited<ReturnType<typeof signIn>>["client"],
+  orderId: string,
+) {
+  const { data, error } = await adminClient.rpc("issue_delivery_pin", {
+    p_order_id: orderId,
+  });
   if (error) throw error;
   return data as string;
 }
@@ -74,34 +89,53 @@ describe("Phase 3 dispatch: rider assignment", () => {
   it("assigns the nearest rider deterministically and respects capacity", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 50000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 50000,
+      });
       const slotId = await createTestSlot({ capacityOrders: 50 });
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
 
       const orderA = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Near A",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Near A",
       });
       const orderB = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_B.lat, lng: NEAR_B.lng, name: "Near B",
+        slotId,
+        variantId,
+        lat: NEAR_B.lat,
+        lng: NEAR_B.lng,
+        name: "Near B",
       });
 
       await advanceToReadyForDispatch(admin.client, orderA.order_id);
       await advanceToReadyForDispatch(admin.client, orderB.order_id);
 
-      const { data: suggestions, error } = await admin.client.rpc("suggest_rider_assignments", {
-        p_slot_id: slotId,
-      });
+      const { data: suggestions, error } = await admin.client.rpc(
+        "suggest_rider_assignments",
+        {
+          p_slot_id: slotId,
+        },
+      );
       expect(error).toBeNull();
 
       const ourOrderIds = new Set([orderA.order_id, orderB.order_id]);
-      const relevant = (suggestions as { order_id: string }[]).filter((s) => ourOrderIds.has(s.order_id));
+      const relevant = (suggestions as { order_id: string }[]).filter((s) =>
+        ourOrderIds.has(s.order_id),
+      );
       expect(relevant.length).toBe(2);
 
       // Calling it again without assigning anything is deterministic.
-      const { data: again } = await admin.client.rpc("suggest_rider_assignments", { p_slot_id: slotId });
-      const relevantAgain = (again as { order_id: string; suggested_rider_profile_id: string }[]).filter(
-        (s) => ourOrderIds.has(s.order_id),
+      const { data: again } = await admin.client.rpc(
+        "suggest_rider_assignments",
+        { p_slot_id: slotId },
       );
+      const relevantAgain = (
+        again as { order_id: string; suggested_rider_profile_id: string }[]
+      ).filter((s) => ourOrderIds.has(s.order_id));
       expect(relevantAgain).toEqual(relevant);
     } finally {
       await deleteEphemeralCustomers([customer]);
@@ -111,7 +145,10 @@ describe("Phase 3 dispatch: rider assignment", () => {
   it("rejects assigning a rider beyond their configured capacity", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 50000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 50000,
+      });
       const slotId = await createTestSlot({ capacityOrders: 50 });
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
 
@@ -119,7 +156,12 @@ describe("Phase 3 dispatch: rider assignment", () => {
       const orderIds: string[] = [];
       for (let i = 0; i < 6; i += 1) {
         const order = await placeOrder(customer.client, {
-          slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: `Capacity test ${i}`, markPaid: true,
+          slotId,
+          variantId,
+          lat: NEAR_A.lat,
+          lng: NEAR_A.lng,
+          name: `Capacity test ${i}`,
+          markPaid: true,
         });
         await advanceToReadyForDispatch(admin.client, order.order_id);
         orderIds.push(order.order_id);
@@ -133,18 +175,24 @@ describe("Phase 3 dispatch: rider assignment", () => {
         expect(error).toBeNull();
       }
 
-      const { error: overloadError } = await admin.client.rpc("admin_assign_rider", {
-        p_order_id: orderIds[5],
-        p_rider_profile_id: SEEDED.rider.id,
-      });
+      const { error: overloadError } = await admin.client.rpc(
+        "admin_assign_rider",
+        {
+          p_order_id: orderIds[5],
+          p_rider_profile_id: SEEDED.rider.id,
+        },
+      );
       expect(overloadError).not.toBeNull();
       expect(overloadError!.code).toBe("23514");
 
       // A different rider still has room.
-      const { error: secondRiderError } = await admin.client.rpc("admin_assign_rider", {
-        p_order_id: orderIds[5],
-        p_rider_profile_id: SEEDED.rider2.id,
-      });
+      const { error: secondRiderError } = await admin.client.rpc(
+        "admin_assign_rider",
+        {
+          p_order_id: orderIds[5],
+          p_rider_profile_id: SEEDED.rider2.id,
+        },
+      );
       expect(secondRiderError).toBeNull();
     } finally {
       await deleteEphemeralCustomers([customer]);
@@ -154,10 +202,17 @@ describe("Phase 3 dispatch: rider assignment", () => {
   it("a non-admin cannot assign a rider", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Unauthorised assign",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Unauthorised assign",
       });
 
       const { error } = await customer.client.rpc("admin_assign_rider", {
@@ -174,21 +229,33 @@ describe("Phase 3 dispatch: rider assignment", () => {
   it("reassignment clears the previous rider's exposed tracking pointer", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider1 = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Reassign test",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Reassign test",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider1.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider1.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
       await rider1.client.rpc("ping_rider_location", {
-        p_lat: NEAR_A.lat, p_lng: NEAR_A.lng, p_order_id: order.order_id,
+        p_lat: NEAR_A.lat,
+        p_lng: NEAR_A.lng,
+        p_order_id: order.order_id,
       });
 
       const beforeReassign = await pool.query(
@@ -199,11 +266,13 @@ describe("Phase 3 dispatch: rider assignment", () => {
 
       // Reassigning away (back to ready_for_dispatch is required first in the
       // real flow, but we only need to prove the pointer clears on reassign).
-      await pool.query("update public.orders set status = 'ready_for_dispatch' where id = $1", [
-        order.order_id,
-      ]);
+      await pool.query(
+        "update public.orders set status = 'ready_for_dispatch' where id = $1",
+        [order.order_id],
+      );
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider2.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider2.id,
       });
 
       const afterReassign = await pool.query(
@@ -221,31 +290,45 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
   it("completes a delivery with a correct PIN and full COD collection", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Full PIN flow",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Full PIN flow",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
 
-      const { error: startError } = await rider.client.rpc("rider_start_delivery", {
-        p_order_id: order.order_id,
-      });
+      const { error: startError } = await rider.client.rpc(
+        "rider_start_delivery",
+        {
+          p_order_id: order.order_id,
+        },
+      );
       expect(startError).toBeNull();
 
       const pin = await issuePin(admin.client, order.order_id);
 
-      const { data: result, error: confirmError } = await rider.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_pin: pin,
-        p_cash_collected_paise: order.total_paise,
-      });
+      const { data: result, error: confirmError } = await rider.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: pin,
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
       expect(confirmError).toBeNull();
       expect(result.success).toBe(true);
 
@@ -258,11 +341,14 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
       expect(rows[0].cod_collected_paise).toBe(order.total_paise);
 
       // Retry-safe: resubmitting is a success, not an error.
-      const { data: retry, error: retryError } = await rider.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_pin: pin,
-        p_cash_collected_paise: order.total_paise,
-      });
+      const { data: retry, error: retryError } = await rider.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: pin,
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
       expect(retryError).toBeNull();
       expect(retry.already_delivered).toBe(true);
     } finally {
@@ -273,27 +359,41 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
   it("records a partial COD collection without marking the order fully paid", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000, priceAisePerPack: 40_000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+        priceAisePerPack: 40_000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Partial COD",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Partial COD",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
       const pin = await issuePin(admin.client, order.order_id);
 
       const shortfall = Math.floor(order.total_paise / 2);
-      const { data: result, error } = await rider.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_pin: pin,
-        p_cash_collected_paise: shortfall,
-      });
+      const { data: result, error } = await rider.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: pin,
+          p_cash_collected_paise: shortfall,
+        },
+      );
       expect(error).toBeNull();
       expect(result.success).toBe(true);
 
@@ -306,7 +406,9 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
       // But payment is NOT silently marked paid — the shortfall is visible.
       expect(rows[0].payment_status).toBe("unpaid");
       expect(rows[0].cod_collected_paise).toBe(shortfall);
-      expect(rows[0].total_paise - rows[0].cod_collected_paise).toBeGreaterThan(0);
+      expect(rows[0].total_paise - rows[0].cod_collected_paise).toBeGreaterThan(
+        0,
+      );
     } finally {
       await deleteEphemeralCustomers([customer]);
     }
@@ -315,26 +417,39 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
   it("an incorrect PIN fails without erroring, and the failed attempt persists", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Wrong PIN",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Wrong PIN",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
       await issuePin(admin.client, order.order_id);
 
-      const { data: result, error } = await rider.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_pin: "000000",
-        p_cash_collected_paise: order.total_paise,
-      });
+      const { data: result, error } = await rider.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: "000000",
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
       expect(error).toBeNull();
       expect(result.success).toBe(false);
       expect(result.reason).toBe("invalid_pin");
@@ -348,7 +463,10 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
       expect(rows[0].confirmed_at).toBeNull();
 
       // Order is still out for delivery, not delivered.
-      const orderRow = await pool.query("select status from public.orders where id = $1", [order.order_id]);
+      const orderRow = await pool.query(
+        "select status from public.orders where id = $1",
+        [order.order_id],
+      );
       expect(orderRow.rows[0].status).toBe("dispatched");
     } finally {
       await deleteEphemeralCustomers([customer]);
@@ -358,26 +476,39 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
   it("locks out after repeated wrong PINs, and the lockout persists across calls", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Lockout test",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Lockout test",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
       await issuePin(admin.client, order.order_id);
 
       for (let i = 0; i < 5; i += 1) {
-        const { data: result } = await rider.client.rpc("rider_confirm_delivery", {
-          p_order_id: order.order_id,
-          p_pin: "111111",
-        });
+        const { data: result } = await rider.client.rpc(
+          "rider_confirm_delivery",
+          {
+            p_order_id: order.order_id,
+            p_pin: "111111",
+          },
+        );
         expect(result.success).toBe(false);
       }
 
@@ -390,10 +521,13 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
 
       // A 6th attempt, even with the correct PIN semantics, now raises instead
       // of quietly returning false — the lockout itself is enforced.
-      const { error: lockedError } = await rider.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_pin: "111111",
-      });
+      const { error: lockedError } = await rider.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: "111111",
+        },
+      );
       expect(lockedError).not.toBeNull();
       expect(lockedError!.code).toBe("54000");
     } finally {
@@ -404,29 +538,43 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
   it("a rider cannot confirm or start a delivery that is not assigned to them", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider2 = await signIn(SEEDED.rider2.email, SEEDED.rider2.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Wrong rider",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Wrong rider",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
 
-      const { error: startError } = await rider2.client.rpc("rider_start_delivery", {
-        p_order_id: order.order_id,
-      });
+      const { error: startError } = await rider2.client.rpc(
+        "rider_start_delivery",
+        {
+          p_order_id: order.order_id,
+        },
+      );
       expect(startError).not.toBeNull();
       expect(startError!.code).toBe("42501");
 
-      const { error: confirmError } = await rider2.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_pin: "123456",
-      });
+      const { error: confirmError } = await rider2.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: "123456",
+        },
+      );
       expect(confirmError).not.toBeNull();
       expect(confirmError!.code).toBe("42501");
     } finally {
@@ -437,41 +585,60 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
   it("an audited admin exception requires a reason and bypasses the PIN", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Admin override",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Admin override",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
-      });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
-
-      const { error: blankReasonError } = await admin.client.rpc("admin_force_confirm_delivery", {
         p_order_id: order.order_id,
-        p_reason: "",
-        p_cash_collected_paise: order.total_paise,
+        p_rider_profile_id: SEEDED.rider.id,
       });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
+
+      const { error: blankReasonError } = await admin.client.rpc(
+        "admin_force_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_reason: "",
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
       expect(blankReasonError).not.toBeNull();
 
       // A rider cannot call the admin exception.
-      const { error: unauthorisedError } = await rider.client.rpc("admin_force_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_reason: "lost pin",
-        p_cash_collected_paise: order.total_paise,
-      });
+      const { error: unauthorisedError } = await rider.client.rpc(
+        "admin_force_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_reason: "lost pin",
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
       expect(unauthorisedError).not.toBeNull();
       expect(unauthorisedError!.code).toBe("42501");
 
-      const { data: result, error } = await admin.client.rpc("admin_force_confirm_delivery", {
-        p_order_id: order.order_id,
-        p_reason: "Customer lost the PIN SMS, verified identity by phone",
-        p_cash_collected_paise: order.total_paise,
-      });
+      const { data: result, error } = await admin.client.rpc(
+        "admin_force_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_reason: "Customer lost the PIN SMS, verified identity by phone",
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
       expect(error).toBeNull();
       expect(result.success).toBe(true);
 
@@ -479,7 +646,160 @@ describe("Phase 3 dispatch: delivery completion and PIN verification", () => {
         "select metadata from public.order_events where order_id = $1 and event_type = 'status_changed' and to_status = 'delivered'",
         [order.order_id],
       );
-      expect(events.rows[0].metadata.admin_override_reason).toContain("lost the PIN");
+      expect(events.rows[0].metadata.admin_override_reason).toContain(
+        "lost the PIN",
+      );
+    } finally {
+      await deleteEphemeralCustomers([customer]);
+    }
+  });
+});
+
+describe("Phase 3 dispatch: customer-visible delivery PIN", () => {
+  it("auto-generates on ready_for_dispatch and is readable by its own customer", async () => {
+    const [customer] = await createEphemeralCustomers(1);
+    try {
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
+      const slotId = await createTestSlot();
+      const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
+
+      const order = await placeOrder(customer.client, {
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Auto PIN",
+      });
+
+      // No manual "issue" call at all — just the ordinary status advance.
+      await advanceToReadyForDispatch(admin.client, order.order_id);
+
+      const { data: pin, error } = await customer.client.rpc(
+        "get_my_delivery_pin",
+        {
+          p_order_id: order.order_id,
+        },
+      );
+      expect(error).toBeNull();
+      expect(pin).toMatch(/^\d{6}$/);
+
+      // The stored hash actually matches what the customer was shown.
+      const { rows } = await pool.query(
+        "select pin_hash from public.order_delivery_pins where order_id = $1",
+        [order.order_id],
+      );
+      const { rows: verifyRows } = await pool.query(
+        "select (pin_hash = crypt($2, pin_hash)) as matches from public.order_delivery_pins where order_id = $1",
+        [order.order_id, pin],
+      );
+      expect(rows.length).toBe(1);
+      expect(verifyRows[0].matches).toBe(true);
+    } finally {
+      await deleteEphemeralCustomers([customer]);
+    }
+  });
+
+  it("refuses to show one customer's PIN to another customer", async () => {
+    const [owner, intruder] = await createEphemeralCustomers(2);
+    try {
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
+      const slotId = await createTestSlot();
+      const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
+
+      const order = await placeOrder(owner.client, {
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Not yours",
+      });
+      await advanceToReadyForDispatch(admin.client, order.order_id);
+
+      const { error } = await intruder.client.rpc("get_my_delivery_pin", {
+        p_order_id: order.order_id,
+      });
+      expect(error).not.toBeNull();
+      expect(error!.code).toBe("42501");
+
+      // The owner (and an admin) can still read it.
+      const { data: ownerPin, error: ownerError } = await owner.client.rpc(
+        "get_my_delivery_pin",
+        {
+          p_order_id: order.order_id,
+        },
+      );
+      expect(ownerError).toBeNull();
+      expect(ownerPin).toMatch(/^\d{6}$/);
+
+      const { data: adminPin, error: adminError } = await admin.client.rpc(
+        "get_my_delivery_pin",
+        {
+          p_order_id: order.order_id,
+        },
+      );
+      expect(adminError).toBeNull();
+      expect(adminPin).toBe(ownerPin);
+    } finally {
+      await deleteEphemeralCustomers([owner, intruder]);
+    }
+  });
+
+  it("stops surfacing the PIN once the delivery is confirmed", async () => {
+    const [customer] = await createEphemeralCustomers(1);
+    try {
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
+      const slotId = await createTestSlot();
+      const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
+      const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
+
+      const order = await placeOrder(customer.client, {
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Consumed PIN",
+      });
+      await advanceToReadyForDispatch(admin.client, order.order_id);
+      await admin.client.rpc("admin_assign_rider", {
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
+      });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
+
+      const { data: pin } = await customer.client.rpc("get_my_delivery_pin", {
+        p_order_id: order.order_id,
+      });
+      expect(pin).toMatch(/^\d{6}$/);
+
+      const { data: result } = await rider.client.rpc(
+        "rider_confirm_delivery",
+        {
+          p_order_id: order.order_id,
+          p_pin: pin,
+          p_cash_collected_paise: order.total_paise,
+        },
+      );
+      expect(result.success).toBe(true);
+
+      const { data: afterPin, error: afterError } = await customer.client.rpc(
+        "get_my_delivery_pin",
+        {
+          p_order_id: order.order_id,
+        },
+      );
+      expect(afterError).toBeNull();
+      expect(afterPin).toBeNull();
     } finally {
       await deleteEphemeralCustomers([customer]);
     }
@@ -490,19 +810,29 @@ describe("Phase 3 dispatch: failed delivery, rescheduling and write-off", () => 
   it("reports a failed delivery and returns the order to the dispatch queue unassigned", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Failed attempt",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Failed attempt",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
 
       const { error } = await rider.client.rpc("rider_report_failed_delivery", {
         p_order_id: order.order_id,
@@ -530,12 +860,19 @@ describe("Phase 3 dispatch: failed delivery, rescheduling and write-off", () => 
   it("rejects rescheduling beyond the one-day freshness window", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Reschedule too far",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Reschedule too far",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
 
@@ -566,12 +903,19 @@ describe("Phase 3 dispatch: failed delivery, rescheduling and write-off", () => 
   it("reschedules within the freshness window and moves slot capacity", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Reschedule ok",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Reschedule ok",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
 
@@ -585,26 +929,37 @@ describe("Phase 3 dispatch: failed delivery, rescheduling and write-off", () => 
       // as createTestSlot's own (slot_date, start_time, end_time) uniqueness
       // workaround, needed here because this slot must land on a specific date
       // (one day after the order's own slot) rather than any free date.
-      let nextSlot: { rows: { id: string; booked_count: number }[] } | undefined;
+      let nextSlot:
+        { rows: { id: string; booked_count: number }[] } | undefined;
       for (let attempt = 0; attempt < 10 && !nextSlot; attempt += 1) {
         const hour = 1 + Math.floor(Math.random() * 20);
         try {
           nextSlot = await pool.query<{ id: string; booked_count: number }>(
             `insert into public.delivery_slots (slot_date, start_time, end_time, capacity_orders, cutoff_minutes_before_start)
              values ($1, $2, $3, 20, 30) returning id, booked_count`,
-            [nextDayDate.toISOString().slice(0, 10), `${String(hour).padStart(2, "0")}:00`, `${String(hour + 1).padStart(2, "0")}:00`],
+            [
+              nextDayDate.toISOString().slice(0, 10),
+              `${String(hour).padStart(2, "0")}:00`,
+              `${String(hour + 1).padStart(2, "0")}:00`,
+            ],
           );
         } catch (err: unknown) {
           if ((err as { code?: string }).code !== "23505") throw err;
         }
       }
-      if (!nextSlot) throw new Error("Could not create a next-day test slot after 10 attempts");
+      if (!nextSlot)
+        throw new Error(
+          "Could not create a next-day test slot after 10 attempts",
+        );
 
-      const { data: rescheduled, error } = await admin.client.rpc("admin_reschedule_order", {
-        p_order_id: order.order_id,
-        p_new_slot_id: nextSlot.rows[0].id,
-        p_reason: "Rider unavailable, moved to next day",
-      });
+      const { data: rescheduled, error } = await admin.client.rpc(
+        "admin_reschedule_order",
+        {
+          p_order_id: order.order_id,
+          p_new_slot_id: nextSlot.rows[0].id,
+          p_reason: "Rider unavailable, moved to next day",
+        },
+      );
       expect(error).toBeNull();
       expect(rescheduled.status).toBe("ready_for_dispatch");
       expect(rescheduled.slot_id).toBe(nextSlot.rows[0].id);
@@ -625,29 +980,42 @@ describe("Phase 3 dispatch: failed delivery, rescheduling and write-off", () => 
   it("writes off an undeliverable order's stock without restoring available_g", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { productId, variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { productId, variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Returned unsellable",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Returned unsellable",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
 
       const before = await pool.query(
         "select available_g, sold_g, wasted_g from public.product_stock where product_id = $1",
         [productId],
       );
 
-      const { data: returned, error } = await admin.client.rpc("admin_return_undeliverable", {
-        p_order_id: order.order_id,
-        p_reason: "Spoiled in transit after a failed delivery",
-      });
+      const { data: returned, error } = await admin.client.rpc(
+        "admin_return_undeliverable",
+        {
+          p_order_id: order.order_id,
+          p_reason: "Spoiled in transit after a failed delivery",
+        },
+      );
       expect(error).toBeNull();
       expect(returned.status).toBe("cancelled");
 
@@ -670,50 +1038,73 @@ describe("Phase 3 dispatch: COD settlement", () => {
   it("creates and confirms a settlement, and prevents double-settlement", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Settlement test",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Settlement test",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
-      });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
-      const pin = await issuePin(admin.client, order.order_id);
-      await rider.client.rpc("rider_confirm_delivery", {
-        p_order_id: order.order_id, p_pin: pin, p_cash_collected_paise: order.total_paise,
-      });
-
-      const { data: settlement, error } = await admin.client.rpc("admin_create_cod_settlement", {
+        p_order_id: order.order_id,
         p_rider_profile_id: SEEDED.rider.id,
       });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
+      const pin = await issuePin(admin.client, order.order_id);
+      await rider.client.rpc("rider_confirm_delivery", {
+        p_order_id: order.order_id,
+        p_pin: pin,
+        p_cash_collected_paise: order.total_paise,
+      });
+
+      const { data: settlement, error } = await admin.client.rpc(
+        "admin_create_cod_settlement",
+        {
+          p_rider_profile_id: SEEDED.rider.id,
+        },
+      );
       expect(error).toBeNull();
-      expect(settlement.collected_total_paise).toBeGreaterThanOrEqual(order.total_paise);
+      expect(settlement.collected_total_paise).toBeGreaterThanOrEqual(
+        order.total_paise,
+      );
       expect(settlement.status).toBe("pending");
 
       // The same order cannot be pulled into a second settlement.
-      const { data: secondSettlement, error: secondError } = await admin.client.rpc(
-        "admin_create_cod_settlement",
-        { p_rider_profile_id: SEEDED.rider.id },
-      );
+      const { data: secondSettlement, error: secondError } =
+        await admin.client.rpc("admin_create_cod_settlement", {
+          p_rider_profile_id: SEEDED.rider.id,
+        });
       if (!secondError) {
         // If other uncollected cash exists from other tests, this just must
         // not include our order's amount twice.
         expect(secondSettlement.id).not.toBe(settlement.id);
       }
 
-      const { error: confirmError } = await admin.client.rpc("admin_confirm_cod_settlement", {
-        p_settlement_id: settlement.id,
-      });
+      const { error: confirmError } = await admin.client.rpc(
+        "admin_confirm_cod_settlement",
+        {
+          p_settlement_id: settlement.id,
+        },
+      );
       expect(confirmError).toBeNull();
 
-      const { error: doubleConfirmError } = await admin.client.rpc("admin_confirm_cod_settlement", {
-        p_settlement_id: settlement.id,
-      });
+      const { error: doubleConfirmError } = await admin.client.rpc(
+        "admin_confirm_cod_settlement",
+        {
+          p_settlement_id: settlement.id,
+        },
+      );
       expect(doubleConfirmError).not.toBeNull();
     } finally {
       await deleteEphemeralCustomers([customer]);
@@ -722,9 +1113,12 @@ describe("Phase 3 dispatch: COD settlement", () => {
 
   it("a non-admin cannot create or confirm a settlement", async () => {
     const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
-    const { error: createError } = await rider.client.rpc("admin_create_cod_settlement", {
-      p_rider_profile_id: SEEDED.rider.id,
-    });
+    const { error: createError } = await rider.client.rpc(
+      "admin_create_cod_settlement",
+      {
+        p_rider_profile_id: SEEDED.rider.id,
+      },
+    );
     expect(createError).not.toBeNull();
     expect(createError!.code).toBe("42501");
   });
@@ -751,7 +1145,8 @@ describe("Phase 3 dispatch: GPS location privacy", () => {
     }
 
     const { error } = await rider2.client.rpc("ping_rider_location", {
-      p_lat: NEAR_A.lat, p_lng: NEAR_A.lng,
+      p_lat: NEAR_A.lat,
+      p_lng: NEAR_A.lng,
     });
     expect(error).not.toBeNull();
     expect(error!.code).toBe("22023");
@@ -760,34 +1155,53 @@ describe("Phase 3 dispatch: GPS location privacy", () => {
   it("ignores an order id that is not the rider's own dispatched order", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
       const rider2 = await signIn(SEEDED.rider2.email, SEEDED.rider2.password);
 
       const myOrder = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Rider ping owner",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Rider ping owner",
       });
       await advanceToReadyForDispatch(admin.client, myOrder.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: myOrder.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: myOrder.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: myOrder.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: myOrder.order_id,
+      });
 
       const otherOrder = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_B.lat, lng: NEAR_B.lng, name: "Someone else's order",
+        slotId,
+        variantId,
+        lat: NEAR_B.lat,
+        lng: NEAR_B.lng,
+        name: "Someone else's order",
       });
       await advanceToReadyForDispatch(admin.client, otherOrder.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: otherOrder.order_id, p_rider_profile_id: SEEDED.rider2.id,
+        p_order_id: otherOrder.order_id,
+        p_rider_profile_id: SEEDED.rider2.id,
       });
-      await rider2.client.rpc("rider_start_delivery", { p_order_id: otherOrder.order_id });
+      await rider2.client.rpc("rider_start_delivery", {
+        p_order_id: otherOrder.order_id,
+      });
 
       // Rider tries to associate their ping with a delivery that is not
       // theirs — the server must ignore that, not trust the client's claim.
       const { error } = await rider.client.rpc("ping_rider_location", {
-        p_lat: NEAR_A.lat, p_lng: NEAR_A.lng, p_order_id: otherOrder.order_id,
+        p_lat: NEAR_A.lat,
+        p_lng: NEAR_A.lng,
+        p_order_id: otherOrder.order_id,
       });
       expect(error).toBeNull();
 
@@ -804,21 +1218,33 @@ describe("Phase 3 dispatch: GPS location privacy", () => {
   it("a customer can only see rider_locations for their own dispatched order", async () => {
     const [customerA, customerB] = await createEphemeralCustomers(2);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customerA.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Tracked order",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Tracked order",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
-      await rider.client.rpc("rider_start_delivery", { p_order_id: order.order_id });
+      await rider.client.rpc("rider_start_delivery", {
+        p_order_id: order.order_id,
+      });
       await rider.client.rpc("ping_rider_location", {
-        p_lat: NEAR_A.lat, p_lng: NEAR_A.lng, p_order_id: order.order_id,
+        p_lat: NEAR_A.lat,
+        p_lng: NEAR_A.lng,
+        p_order_id: order.order_id,
       });
 
       const { data: ownerView, error: ownerError } = await customerA.client
@@ -844,17 +1270,25 @@ describe("Phase 3 dispatch: order visibility RLS for riders", () => {
   it("a rider cannot read an order assigned to another rider", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider2 = await signIn(SEEDED.rider2.email, SEEDED.rider2.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Not rider2's order",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Not rider2's order",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
 
       const { data, error } = await rider2.client
@@ -871,20 +1305,31 @@ describe("Phase 3 dispatch: order visibility RLS for riders", () => {
   it("a rider can read an order assigned to them", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Rider's own order",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Rider's own order",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
 
-      const { data, error } = await rider.client.from("orders").select("id").eq("id", order.order_id);
+      const { data, error } = await rider.client
+        .from("orders")
+        .select("id")
+        .eq("id", order.order_id);
       expect(error).toBeNull();
       expect(data?.length).toBe(1);
     } finally {
@@ -908,28 +1353,39 @@ describe("Phase 3 dispatch: rider self-service availability", () => {
     expect(error).not.toBeNull();
     expect(error!.code).toBe("22023");
 
-    const { error: okError } = await rider2.client.rpc("rider_set_availability", {
-      p_date: dateStr,
-      p_is_available: true,
-      p_slot_order_capacity: 3,
-    });
+    const { error: okError } = await rider2.client.rpc(
+      "rider_set_availability",
+      {
+        p_date: dateStr,
+        p_is_available: true,
+        p_slot_order_capacity: 3,
+      },
+    );
     expect(okError).toBeNull();
   });
 
   it("refuses to go unavailable while active orders are booked for that date", async () => {
     const [customer] = await createEphemeralCustomers(1);
     try {
-      const { variantId } = await createTestProduct({ packWeightG: 500, stockG: 5000 });
+      const { variantId } = await createTestProduct({
+        packWeightG: 500,
+        stockG: 5000,
+      });
       const slotId = await createTestSlot();
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       const rider = await signIn(SEEDED.rider.email, SEEDED.rider.password);
 
       const order = await placeOrder(customer.client, {
-        slotId, variantId, lat: NEAR_A.lat, lng: NEAR_A.lng, name: "Availability guard",
+        slotId,
+        variantId,
+        lat: NEAR_A.lat,
+        lng: NEAR_A.lng,
+        name: "Availability guard",
       });
       await advanceToReadyForDispatch(admin.client, order.order_id);
       await admin.client.rpc("admin_assign_rider", {
-        p_order_id: order.order_id, p_rider_profile_id: SEEDED.rider.id,
+        p_order_id: order.order_id,
+        p_rider_profile_id: SEEDED.rider.id,
       });
 
       const { rows } = await pool.query(

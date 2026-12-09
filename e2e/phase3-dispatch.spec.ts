@@ -13,7 +13,10 @@ import { expect, test } from "@playwright/test";
 // capacity and COD caps accumulate) — the same caveat phase2-commerce.spec.ts
 // documents for its own fixtures. CI resets the database first.
 
-async function placeOrderAsCustomer(page: import("@playwright/test").Page, slug: string) {
+async function placeOrderAsCustomer(
+  page: import("@playwright/test").Page,
+  slug: string,
+) {
   await page.goto(`/shop/${slug}`);
   await page.getByRole("button", { name: /add to cart/i }).click();
 
@@ -25,7 +28,9 @@ async function placeOrderAsCustomer(page: import("@playwright/test").Page, slug:
     page.getByRole("button", { name: /sign in|log in/i }).click(),
   ]);
 
-  await page.getByRole("button", { name: /continue to delivery slot/i }).click();
+  await page
+    .getByRole("button", { name: /continue to delivery slot/i })
+    .click();
   await page.locator("button", { hasText: "left" }).first().click();
   await page.getByRole("button", { name: /continue to review/i }).click();
   await page.getByRole("button", { name: /place order/i }).click();
@@ -47,7 +52,10 @@ async function signInAdmin(page: import("@playwright/test").Page) {
   ]);
 }
 
-async function advanceToReadyForDispatch(page: import("@playwright/test").Page, orderNumber: string) {
+async function advanceToReadyForDispatch(
+  page: import("@playwright/test").Page,
+  orderNumber: string,
+) {
   await page.goto("/admin/orders");
   await Promise.all([
     page.waitForURL(/\/admin\/orders\/[0-9a-f-]+$/),
@@ -59,12 +67,18 @@ async function advanceToReadyForDispatch(page: import("@playwright/test").Page, 
   await page.getByRole("button", { name: /start preparing/i }).click();
   await expect(page.locator("span", { hasText: /^preparing$/i })).toBeVisible();
   await page.getByRole("button", { name: /mark ready for dispatch/i }).click();
-  await expect(page.locator("span", { hasText: /^ready for dispatch$/i })).toBeVisible();
+  await expect(
+    page.locator("span", { hasText: /^ready for dispatch$/i }),
+  ).toBeVisible();
 
   return orderId!;
 }
 
-async function assignRider(page: import("@playwright/test").Page, orderNumber: string, riderCode: string) {
+async function assignRider(
+  page: import("@playwright/test").Page,
+  orderNumber: string,
+  riderCode: string,
+) {
   await page.goto("/admin/dispatch");
   const slotLinks = page.locator("a[href^='/admin/dispatch?slot=']");
   const count = await slotLinks.count();
@@ -72,14 +86,18 @@ async function assignRider(page: import("@playwright/test").Page, orderNumber: s
   for (let i = 0; i < count; i += 1) {
     const href = await slotLinks.nth(i).getAttribute("href");
     await page.goto(href!);
-    if (await page.getByText(orderNumber).count() > 0) break;
+    if ((await page.getByText(orderNumber).count()) > 0) break;
   }
 
   const row = page.locator("div.rounded-lg", { hasText: orderNumber }).first();
-  await row.locator("select[name='rider_profile_id']").selectOption({ label: riderCode });
+  await row
+    .locator("select[name='rider_profile_id']")
+    .selectOption({ label: riderCode });
   await row.getByRole("button", { name: /^assign$/i }).click();
 
-  await expect(page.getByText(new RegExp(`${riderCode}.*ready for dispatch`, "i"))).toBeVisible();
+  await expect(
+    page.getByText(new RegExp(`${riderCode}.*ready for dispatch`, "i")),
+  ).toBeVisible();
 }
 
 test.describe("Phase 3: full dispatch journey", () => {
@@ -91,8 +109,15 @@ test.describe("Phase 3: full dispatch journey", () => {
     await signInAdmin(page);
     const orderId = await advanceToReadyForDispatch(page, orderNumber);
 
-    await page.getByRole("button", { name: /issue delivery pin/i }).click();
-    const pinNotice = await page.getByRole("status").filter({ hasText: /^PIN:/ }).textContent();
+    // ready_for_dispatch auto-generates a PIN now, but the admin can still
+    // regenerate it (e.g. the customer lost it) — same underlying RPC.
+    await page
+      .getByRole("button", { name: /regenerate delivery pin/i })
+      .click();
+    const pinNotice = await page
+      .getByRole("status")
+      .filter({ hasText: /^PIN:/ })
+      .textContent();
     const pin = /PIN:\s*(\d{6})/.exec(pinNotice ?? "")?.[1];
     expect(pin).toBeTruthy();
 
@@ -124,11 +149,15 @@ test.describe("Phase 3: full dispatch journey", () => {
     // --- Back to admin ---
     await signInAdmin(page);
     await page.goto(`/admin/orders/${orderId}`);
-    await expect(page.locator("span", { hasText: /^delivered$/i })).toBeVisible();
+    await expect(
+      page.locator("span", { hasText: /^delivered$/i }),
+    ).toBeVisible();
     await expect(page.getByText(/payment:\s*paid/i)).toBeVisible();
   });
 
-  test("a failed delivery returns the order to the unassigned dispatch queue", async ({ page }) => {
+  test("a failed delivery returns the order to the unassigned dispatch queue", async ({
+    page,
+  }) => {
     const orderNumber = await placeOrderAsCustomer(page, "vanjaram-seer-fish");
 
     await signInAdmin(page);
@@ -147,7 +176,9 @@ test.describe("Phase 3: full dispatch journey", () => {
     await page.goto(`/rider/deliveries/${orderId}`);
     await page.getByRole("button", { name: /start delivery/i }).click();
     await page.getByRole("button", { name: /can.t deliver this one/i }).click();
-    await page.getByPlaceholder(/customer unreachable/i).fill("Customer did not answer after three tries.");
+    await page
+      .getByPlaceholder(/customer unreachable/i)
+      .fill("Customer did not answer after three tries.");
     await page.getByRole("button", { name: /report failed delivery/i }).click();
     // Not asserted here: rider_report_failed_delivery clears rider_profile_id,
     // so this page's own revalidatePath refresh can 404 it (getMyDelivery's
@@ -163,7 +194,12 @@ test.describe("Phase 3: full dispatch journey", () => {
       const href = await slotLinks.nth(i).getAttribute("href");
       await page.goto(href!);
       const row = page.locator("div.rounded-lg", { hasText: orderNumber });
-      if (await row.count() > 0 && (await page.getByText(/everything in this slot is assigned/i).count()) === 0) {
+      if (
+        (await row.count()) > 0 &&
+        (await page
+          .getByText(/everything in this slot is assigned/i)
+          .count()) === 0
+      ) {
         backInQueue = true;
         break;
       }
@@ -175,14 +211,21 @@ test.describe("Phase 3: full dispatch journey", () => {
 test.describe("Phase 3: mobile viewports", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("admin orders page shows a card list, not a table, on a narrow viewport", async ({ page }) => {
+  test("admin orders page shows a card list, not a table, on a narrow viewport", async ({
+    page,
+  }) => {
     await signInAdmin(page);
     await page.goto("/admin/orders");
     await expect(page.locator(".sm\\:hidden").first()).toBeVisible();
-    await page.screenshot({ path: "test-results/phase3-admin-orders-mobile.png", fullPage: true });
+    await page.screenshot({
+      path: "test-results/phase3-admin-orders-mobile.png",
+      fullPage: true,
+    });
   });
 
-  test("rider dashboard renders as an installable, bottom-tabbed app shell", async ({ page }) => {
+  test("rider dashboard renders as an installable, bottom-tabbed app shell", async ({
+    page,
+  }) => {
     await page.context().clearCookies();
     await page.goto("/rider/login");
     await page.getByLabel(/email/i).fill("rider@annai.test");
@@ -192,15 +235,25 @@ test.describe("Phase 3: mobile viewports", () => {
       page.getByRole("button", { name: /sign in|log in/i }).click(),
     ]);
     await expect(page.getByRole("link", { name: /today/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /availability/i })).toBeVisible();
-    await page.screenshot({ path: "test-results/phase3-rider-dashboard-mobile.png", fullPage: true });
+    await expect(
+      page.getByRole("link", { name: /availability/i }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: "test-results/phase3-rider-dashboard-mobile.png",
+      fullPage: true,
+    });
   });
 });
 
 test.describe("Phase 3: rider GPS sharing", () => {
-  test.use({ geolocation: { latitude: 13.0827, longitude: 80.2707 }, permissions: ["geolocation"] });
+  test.use({
+    geolocation: { latitude: 13.0827, longitude: 80.2707 },
+    permissions: ["geolocation"],
+  });
 
-  test("a rider with no active delivery shows no location-sharing indicator", async ({ page }) => {
+  test("a rider with no active delivery shows no location-sharing indicator", async ({
+    page,
+  }) => {
     await page.goto("/rider/login");
     await page.getByLabel(/email/i).fill("rider@annai.test");
     await page.getByLabel(/password/i).fill("DevPassword123");

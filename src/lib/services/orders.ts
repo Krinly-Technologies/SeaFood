@@ -5,8 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type OrderStatus = Database["public"]["Enums"]["order_status"];
 
-const ORDER_SUMMARY_SELECT =
-  `id, order_number, status, payment_status, source,
+const ORDER_SUMMARY_SELECT = `id, order_number, status, payment_status, source,
    recipient_name, recipient_phone, address_line1, address_line2, landmark, city, pincode,
    zone_name, slot_date, slot_start_time, slot_end_time,
    subtotal_paise, delivery_fee_paise, discount_paise, total_paise, coupon_code,
@@ -52,7 +51,8 @@ export async function getMyOrder(orderNumber: string) {
     .eq("order_id", order.id)
     .order("created_at");
 
-  if (itemsError) throw new Error(`Could not load the order items: ${itemsError.message}`);
+  if (itemsError)
+    throw new Error(`Could not load the order items: ${itemsError.message}`);
 
   const { data: events } = await supabase
     .from("order_events")
@@ -60,7 +60,17 @@ export async function getMyOrder(orderNumber: string) {
     .eq("order_id", order.id)
     .order("created_at");
 
-  return { order, items, events: events ?? [] };
+  // Only fetch the PIN for a status it could actually exist for — avoids a
+  // pointless RPC round trip (and a confusing null) on every other status.
+  let deliveryPin: string | null = null;
+  if (order.status === "ready_for_dispatch" || order.status === "dispatched") {
+    const { data: pin } = await supabase.rpc("get_my_delivery_pin", {
+      p_order_id: order.id,
+    });
+    deliveryPin = pin ?? null;
+  }
+
+  return { order, items, events: events ?? [], deliveryPin };
 }
 
 export type AdminOrderFilter = {
@@ -121,7 +131,8 @@ export async function getAdminOrder(orderId: string) {
     .eq("order_id", orderId)
     .order("created_at");
 
-  if (itemsError) throw new Error(`Could not load the order items: ${itemsError.message}`);
+  if (itemsError)
+    throw new Error(`Could not load the order items: ${itemsError.message}`);
 
   const { data: events } = await supabase
     .from("order_events")
@@ -134,5 +145,9 @@ export async function getAdminOrder(orderId: string) {
 
 export type MyOrderSummary = Awaited<ReturnType<typeof listMyOrders>>[number];
 export type MyOrderDetail = NonNullable<Awaited<ReturnType<typeof getMyOrder>>>;
-export type AdminOrderSummary = Awaited<ReturnType<typeof listAdminOrders>>[number];
-export type AdminOrderDetail = NonNullable<Awaited<ReturnType<typeof getAdminOrder>>>;
+export type AdminOrderSummary = Awaited<
+  ReturnType<typeof listAdminOrders>
+>[number];
+export type AdminOrderDetail = NonNullable<
+  Awaited<ReturnType<typeof getAdminOrder>>
+>;
