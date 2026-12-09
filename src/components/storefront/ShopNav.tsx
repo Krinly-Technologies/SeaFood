@@ -67,7 +67,7 @@ export default async function ShopNav({
             </Link>
           ) : (
             <Link
-              href="/login"
+              href="/login?next=/shop"
               className={
                 navy
                   ? "flex h-10 items-center rounded-full px-3 text-sm font-medium text-navy-ivory/90 hover:bg-white/5"
