@@ -10,10 +10,15 @@ export default function SignOutButton({
   variant = "secondary",
   size = "sm",
   withLabel = true,
+  label = "Sign out",
+  next,
 }: {
-  variant?: "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost";
   size?: "sm" | "md";
   withLabel?: boolean;
+  label?: string;
+  /** Where to go after signing out (a same-site path). Defaults to the home page. */
+  next?: string;
 }) {
   const [pending, startTransition] = useTransition();
 
@@ -23,11 +28,11 @@ export default function SignOutButton({
       variant={variant}
       size={size}
       disabled={pending}
-      onClick={() => startTransition(() => signOut())}
+      onClick={() => startTransition(() => signOut(next))}
       aria-label={withLabel ? undefined : "Sign out"}
     >
       <LogOut aria-hidden />
-      {withLabel && (pending ? "Signing out…" : "Sign out")}
+      {withLabel && (pending ? "Signing out…" : label)}
     </Button>
   );
 }

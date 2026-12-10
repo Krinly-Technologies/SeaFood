@@ -41,12 +41,12 @@ test.describe("Phase 2: customer commerce journey", () => {
     ]);
 
     await expect(page.getByText(/dev customer/i)).toBeVisible();
-    await page.getByRole("button", { name: /continue to delivery slot/i }).click();
+    await page.getByRole("button", { name: /next: delivery slot/i }).click();
 
     const firstOpenSlot = page.locator("button", { hasText: "left" }).first();
     await expect(firstOpenSlot).toBeVisible({ timeout: 10_000 });
     await firstOpenSlot.click();
-    await page.getByRole("button", { name: /continue to review/i }).click();
+    await page.getByRole("button", { name: /next: review order/i }).click();
 
     await page.getByPlaceholder(/coupon code/i).fill("WELCOME10");
     await page.getByRole("button", { name: /^apply$/i }).click();
@@ -95,9 +95,9 @@ test.describe("Phase 2: admin order management", () => {
       page.getByRole("button", { name: /sign in|log in/i }).click(),
     ]);
 
-    await page.getByRole("button", { name: /continue to delivery slot/i }).click();
+    await page.getByRole("button", { name: /next: delivery slot/i }).click();
     await page.locator("button", { hasText: "left" }).first().click();
-    await page.getByRole("button", { name: /continue to review/i }).click();
+    await page.getByRole("button", { name: /next: review order/i }).click();
     await page.getByRole("button", { name: /place order/i }).click();
     await expect(page).toHaveURL(/\/account\/orders\/AFW-\d+-\d+\?placed=1/);
 

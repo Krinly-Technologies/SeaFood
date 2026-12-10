@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -297,14 +298,13 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
             />
           )}
 
-          {selected?.zoneId && (
-            <Button
-              size="sm"
-              className="mt-3"
-              onClick={() => setStep("slot")}
-              disabled={step !== "address"}
-            >
-              Continue to delivery slot
+          {/* Shown only while this is the current step: once the customer has
+              moved on, a lingering greyed-out "Next" just looked broken.
+              Picking a different address returns them here and it reappears. */}
+          {selected?.zoneId && step === "address" && (
+            <Button className="mt-4 w-full sm:w-auto" onClick={() => setStep("slot")}>
+              Next: Delivery slot
+              <ArrowRight aria-hidden />
             </Button>
           )}
         </section>
@@ -323,8 +323,9 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
               />
             )}
             {selectedSlotId && step === "slot" && (
-              <Button size="sm" className="mt-3" onClick={() => setStep("review")}>
-                Continue to review
+              <Button className="mt-4 w-full sm:w-auto" onClick={() => setStep("review")}>
+                Next: Review order
+                <ArrowRight aria-hidden />
               </Button>
             )}
           </section>

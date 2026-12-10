@@ -139,11 +139,14 @@ export async function signUp(_state: FormState, formData: FormData): Promise<For
   redirect("/account");
 }
 
-export async function signOut(): Promise<void> {
+// `next` lets a caller send the user somewhere useful afterwards — checkout's
+// "signed in with the wrong account" notice uses it to go straight to the
+// customer login and back to checkout. Same open-redirect guard as signIn.
+export async function signOut(next?: string): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(safeNext(next, "/"));
 }
 
 export async function requestPasswordReset(

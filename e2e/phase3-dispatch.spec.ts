@@ -29,10 +29,10 @@ async function placeOrderAsCustomer(
   ]);
 
   await page
-    .getByRole("button", { name: /continue to delivery slot/i })
+    .getByRole("button", { name: /next: delivery slot/i })
     .click();
   await page.locator("button", { hasText: "left" }).first().click();
-  await page.getByRole("button", { name: /continue to review/i }).click();
+  await page.getByRole("button", { name: /next: review order/i }).click();
   await page.getByRole("button", { name: /place order/i }).click();
   await expect(page).toHaveURL(/\/account\/orders\/AFW-\d+-\d+\?placed=1/);
 
