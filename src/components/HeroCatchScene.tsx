@@ -272,8 +272,12 @@ export default function HeroCatchScene() {
           className="relative will-change-transform"
           style={{ width: "clamp(170px, min(72vw, 48vh), 620px)" }}
         >
+          {/* Soft glow behind the fish. A radial gradient rather than a
+              blur-3xl filter: this element is rotated and scaled on every
+              scroll frame of the pinned hero, and re-rasterising a large blur
+              each frame was the main source of scroll jank there. */}
           <div
-            className="absolute inset-0 scale-125 rounded-full bg-ivory/50 blur-3xl"
+            className="absolute inset-0 scale-150 bg-[radial-gradient(closest-side,rgba(248,245,238,0.5),rgba(248,245,238,0.25)_55%,transparent)]"
             aria-hidden="true"
           />
           <div className="relative aspect-[2172/724] w-full">

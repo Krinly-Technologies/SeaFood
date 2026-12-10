@@ -77,25 +77,54 @@
    reads as one continuous backdrop behind the scrolling page rather than a
    tile, darkened by a gradient wash (heavier at the top, under the nav and
    hero) so text and cards stay legible over open water, plus a faint gold
-   glow top-left for warmth. */
+   glow top-left for warmth. WebP (89 KB) rather than the original 888 KB PNG:
+   under a 55–93% dark wash the two are indistinguishable. */
 .navy-texture {
-  background-color: var(--navy-deep);
-  background-image:
+  --navy-texture-image:
     linear-gradient(rgba(5, 13, 26, 0.55), rgba(5, 13, 26, 0.82) 40%, rgba(5, 13, 26, 0.93)),
     radial-gradient(ellipse 900px 520px at 8% -8%, rgba(182, 138, 59, 0.14), transparent 60%),
-    url("/assets/textures/ocean.png");
+    url("/assets/textures/ocean.webp");
+  background-color: var(--navy-deep);
+  background-image: var(--navy-texture-image);
   background-repeat: no-repeat;
   background-position: top center;
   background-size: cover;
 }
 
-/* `background-attachment: fixed` hurts scroll performance on mobile
-   (and is inconsistently supported there), so the photo scrolls with the
-   page below lg and is only pinned as a fixed backdrop on desktop. */
+/* Below lg the photo simply scrolls with the page. On desktop it is pinned
+   behind the content, but via a position:fixed pseudo-element rather than
+   `background-attachment: fixed`: a fixed-attachment background is
+   repainted on every scroll frame (and so is everything translucent drawn
+   over it), which made the product grid on /shop stutter while scrolling. A
+   fixed layer is composited once and only moved. `clip-path` confines that
+   layer to this element's own box, so it never shows through above or below
+   it; `isolation` keeps its z-index:-1 inside this element. */
 @media (min-width: 1024px) {
   .navy-texture {
-    background-attachment: fixed;
+    position: relative;
+    isolation: isolate;
+    clip-path: inset(0);
+    background-image: none;
   }
+
+  .navy-texture::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--navy-texture-image);
+    background-repeat: no-repeat;
+    background-position: top center;
+    background-size: cover;
+  }
+}
+
+/* Native fragment jumps (reduced-motion visitors, or a page load that lands
+   on "/#journey") stop the section heading below the fixed nav, matching
+   SmoothScroll's offset for the animated path. */
+section[id] {
+  scroll-margin-top: 72px;
 }
 
 html {

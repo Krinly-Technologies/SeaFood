@@ -53,11 +53,14 @@ export default function ProductCard({
   const navy = theme === "navy";
 
   return (
+    // No backdrop-blur on the navy card: a full grid of cards each blurring
+    // the page behind them is re-rendered on every scroll frame, and over the
+    // heavily darkened ocean backdrop the blur was all but invisible anyway.
     <Link
       href={`/shop/${product.slug}`}
       className={
         navy
-          ? "group flex flex-col overflow-hidden rounded-2xl border border-navy-line bg-white/[0.04] backdrop-blur-sm transition hover:border-gold/50 hover:bg-white/[0.07] hover:shadow-[0_0_28px_-6px_rgba(182,138,59,0.45)]"
+          ? "group flex flex-col overflow-hidden rounded-2xl border border-navy-line bg-white/[0.05] transition hover:border-gold/50 hover:bg-white/[0.07] hover:shadow-[0_0_28px_-6px_rgba(182,138,59,0.45)]"
           : "group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-surface transition hover:border-ink/25 hover:shadow-md"
       }
     >

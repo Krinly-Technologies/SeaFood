@@ -1,5 +1,6 @@
 import "server-only";
 
+import { sanitizeSearchTerm } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
 // Public-catalogue reads for the storefront. Deliberately separate from
@@ -87,8 +88,8 @@ export async function listStorefrontProducts(options?: {
     query = query.eq("categories.slug", options.categorySlug);
   }
 
-  if (options?.search && options.search.trim().length > 0) {
-    const term = options.search.trim();
+  const term = options?.search ? sanitizeSearchTerm(options.search) : "";
+  if (term.length > 0) {
     // English and Tamil name search in one round trip.
     query = query.or(`name_en.ilike.%${term}%,name_ta.ilike.%${term}%`);
   }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -59,6 +60,12 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
 
   const [note, setNote] = useState("");
   const [placing, setPlacing] = useState(false);
+  // The cart lives in localStorage, which the server can't see: the server
+  // always renders an empty cart, while the browser's first render already has
+  // the persisted items. Rendering the real cart before mount made React throw
+  // a hydration mismatch on every checkout visit, so the cart-dependent UI
+  // waits for mount, the same guard CartButton/MobileBottomNav use.
+  const [mounted, setMounted] = useState(false);
 
   const subtotal = useMemo(() => cartSubtotalPaise(items), [items]);
   const deliveryFee = selected?.deliveryFeePaise ?? 0;
@@ -89,6 +96,8 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
   }, [step, selected?.zoneId]);
 
   useEffect(() => {
+    const markMounted = () => setMounted(true);
+    markMounted();
     if (items.length === 0) return;
     pushEvent(beginCheckoutEvent(items, cartSubtotalPaise(items) / 100));
     // Fires once when the checkout page first has items to check out, not on
@@ -96,10 +105,21 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (items.length === 0) {
+  if (!mounted) {
     return (
       <div className="rounded-xl border border-ink/10 bg-surface p-8 text-center">
+        <p className="text-sm text-ink/60">Loading your cart…</p>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-ink/10 bg-surface p-8 text-center">
         <p className="text-sm text-ink/60">Your cart is empty.</p>
+        <Button asChild size="sm">
+          <Link href="/shop">Browse today&apos;s catch</Link>
+        </Button>
       </div>
     );
   }
@@ -108,8 +128,18 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
     if (!couponInput.trim()) return;
     setApplyingCoupon(true);
     setCouponError(null);
-    const result = await checkCoupon(couponInput.trim(), subtotal);
-    setApplyingCoupon(false);
+    // A dropped connection makes the Server Action reject instead of
+    // returning { ok: false }; without the catch that surfaced as an uncaught
+    // promise rejection and left the button disabled for good.
+    let result: Awaited<ReturnType<typeof checkCoupon>>;
+    try {
+      result = await checkCoupon(couponInput.trim(), subtotal);
+    } catch {
+      setCouponError("Could not check that coupon. Please check your connection and try again.");
+      return;
+    } finally {
+      setApplyingCoupon(false);
+    }
 
     if (!result.ok) {
       setCouponError(result.message);
@@ -122,29 +152,41 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
   }
 
   async function handlePlaceOrder() {
-    if (!selected || !selectedSlotId) return;
+    if (!selected || !selectedSlotId || placing) return;
     setPlacing(true);
 
-    const result = await placeCodOrder({
-      items: items.map((item) => ({
-        variantId: item.variantId,
-        quantity: item.quantity,
-        cuttingOptionId: item.cuttingOptionId,
-      })),
-      slotId: selectedSlotId,
-      zoneId: selected.zoneId!,
-      couponCode: coupon?.code ?? null,
-      recipientName: selected.recipientName,
-      recipientPhone: selected.recipientPhone,
-      addressLine1: selected.line1,
-      addressLine2: selected.line2,
-      landmark: selected.landmark,
-      city: "Chennai",
-      pincode: selected.pincode,
-      lat: selected.lat || null,
-      lng: selected.lng || null,
-      customerNote: note || null,
-    });
+    // Same reason as handleApplyCoupon: a network failure rejects the action.
+    // Without this the button stayed on "Placing order…" forever and the
+    // customer had no way to retry short of reloading the page.
+    let result: Awaited<ReturnType<typeof placeCodOrder>>;
+    try {
+      result = await placeCodOrder({
+        items: items.map((item) => ({
+          variantId: item.variantId,
+          quantity: item.quantity,
+          cuttingOptionId: item.cuttingOptionId,
+        })),
+        slotId: selectedSlotId,
+        zoneId: selected.zoneId!,
+        couponCode: coupon?.code ?? null,
+        recipientName: selected.recipientName,
+        recipientPhone: selected.recipientPhone,
+        addressLine1: selected.line1,
+        addressLine2: selected.line2,
+        landmark: selected.landmark,
+        city: "Chennai",
+        pincode: selected.pincode,
+        lat: selected.lat || null,
+        lng: selected.lng || null,
+        customerNote: note || null,
+      });
+    } catch {
+      setPlacing(false);
+      toast.error(
+        "We couldn't reach the store to place your order. Check your connection, then open My Orders before retrying so you don't order twice.",
+      );
+      return;
+    }
 
     setPlacing(false);
 

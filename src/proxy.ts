@@ -119,8 +119,11 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Runs on everything except static assets and the auth callback, which must be
-  // able to complete its own cookie exchange untouched.
+  // able to complete its own cookie exchange untouched. The service worker,
+  // manifests, robots.txt and sitemap.xml are skipped too: none of them reads
+  // a session, and /sw.js in particular is re-fetched by every page load, so
+  // running a Supabase session check in front of it was pure added latency.
   matcher: [
-    "/((?!_next/static|_next/image|auth/callback|favicon.ico|assets/|.*\\.(?:png|jpe?g|gif|webp|svg|ico|woff2?)$).*)",
+    "/((?!_next/static|_next/image|auth/callback|favicon.ico|assets/|sw\\.js$|manifest\\.json$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|.*\\.(?:png|jpe?g|gif|webp|svg|ico|woff2?)$).*)",
   ],
 };

@@ -143,6 +143,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                           src={publicImageUrl(item.imagePath)}
                           alt={item.nameEn}
                           fill
+                          sizes="64px"
                           className="object-cover"
                         />
                       )}
