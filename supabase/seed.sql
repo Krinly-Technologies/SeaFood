@@ -262,6 +262,166 @@ values
   ('00000000-0000-4000-d000-000000000007', '00000000-0000-4000-b000-000000000002', 1500, 70.00, true);
 
 -- ---------------------------------------------------------------------------
+-- Additional species, added to round out the catalogue to the business's
+-- full target fish list. SYNTHETIC weights, yields and prices, same as the
+-- rest of this file. Images for these are documented and sourced the same
+-- way as the first 7 products — see public/assets/products/ATTRIBUTIONS.md —
+-- and must be uploaded through the admin catalogue image uploader once this
+-- seed has run, since product_images.storage_path always resolves through
+-- the hosted product-images bucket (see publicImageUrl in src/lib/format.ts),
+-- never a /public path.
+-- ---------------------------------------------------------------------------
+
+insert into public.products (
+  id, category_id, slug, name_en, name_ta, description_en,
+  gross_weight_g, net_weight_min_g, net_weight_max_g,
+  is_active, is_available, low_stock_threshold_g, sort_order
+)
+values
+  ('00000000-0000-4000-d000-000000000009', '00000000-0000-4000-c000-000000000001',
+   'nethili-anchovy', 'Anchovy', 'நெத்திலி',
+   'Small, flavourful fish, perfect for crispy fry and traditional curries.',
+   null, null, null, true, true, 1500, 8),
+
+  ('00000000-0000-4000-d000-000000000010', '00000000-0000-4000-c000-000000000001',
+   'vaaval-silver-pomfret', 'Silver Pomfret', 'வாவல்',
+   'Delicate, soft-textured fish with a mild flavour. Excellent for frying and steaming.',
+   400, 260, 320, true, true, 2000, 9),
+
+  ('00000000-0000-4000-d000-000000000011', '00000000-0000-4000-c000-000000000002',
+   'iral-prawns', 'Prawns', 'இறால்',
+   'Juicy and delicious seafood, perfect for fry, masala and curry.',
+   null, null, null, true, true, 1500, 10),
+
+  ('00000000-0000-4000-d000-000000000012', '00000000-0000-4000-c000-000000000001',
+   'seela-barracuda', 'Barracuda', 'சீலா',
+   'Firm-fleshed fish with a distinctive taste, ideal for curry and frying.',
+   800, 550, 650, true, true, 2000, 11),
+
+  ('00000000-0000-4000-d000-000000000013', '00000000-0000-4000-c000-000000000001',
+   'sura-shark', 'Shark', 'சுறா',
+   'Meaty fish with a firm texture, popular for traditional shark puttu and curry.',
+   900, 600, 700, true, true, 2000, 12),
+
+  ('00000000-0000-4000-d000-000000000014', '00000000-0000-4000-c000-000000000001',
+   'ayila-indian-mackerel', 'Indian Mackerel', 'அயிலை',
+   'Oily fish rich in flavour, excellent for spicy fry and curry.',
+   null, null, null, true, true, 1500, 13),
+
+  ('00000000-0000-4000-d000-000000000015', '00000000-0000-4000-c000-000000000001',
+   'mathi-sardine', 'Sardine', 'மத்தி',
+   'Nutritious oily fish with a rich flavour, perfect for traditional curry and fry.',
+   null, null, null, true, true, 1500, 14),
+
+  ('00000000-0000-4000-d000-000000000016', '00000000-0000-4000-c000-000000000004',
+   'kadamba-squid', 'Squid', 'கடம்பா',
+   'Tender seafood with a unique texture, delicious in fry and masala preparations.',
+   null, null, null, true, true, 1500, 15),
+
+  ('00000000-0000-4000-d000-000000000017', '00000000-0000-4000-c000-000000000003',
+   'nandu-crab', 'Crab', 'நண்டு',
+   'Fresh, flavourful seafood with rich meat, ideal for crab masala and curry.',
+   450, 280, 340, true, true, 2000, 16),
+
+  ('00000000-0000-4000-d000-000000000018', '00000000-0000-4000-c000-000000000001',
+   'soorai-tuna', 'Tuna', 'சூரை',
+   'Firm-fleshed fish with a rich taste, suitable for steaks, fry and curry.',
+   null, null, null, true, true, 2000, 17),
+
+  ('00000000-0000-4000-d000-000000000019', '00000000-0000-4000-c000-000000000001',
+   'karimeen-pearl-spot', 'Pearl Spot', 'கரிமீன்',
+   'Tender fish with a distinctive flavour, delicious when fried or cooked in curry.',
+   250, 160, 200, true, true, 1500, 18);
+
+insert into public.product_cutting_options
+  (product_id, cutting_option_id, extra_charge_paise, yield_pct, is_default)
+values
+  -- Anchovy: sold whole, bulk
+  ('00000000-0000-4000-d000-000000000009', '00000000-0000-4000-b000-000000000001', 0, 100.00, true),
+  ('00000000-0000-4000-d000-000000000009', '00000000-0000-4000-b000-000000000002', 1000, 85.00, false),
+
+  -- Silver Pomfret
+  ('00000000-0000-4000-d000-000000000010', '00000000-0000-4000-b000-000000000001', 0, 100.00, false),
+  ('00000000-0000-4000-d000-000000000010', '00000000-0000-4000-b000-000000000002', 1500, 78.00, true),
+  ('00000000-0000-4000-d000-000000000010', '00000000-0000-4000-b000-000000000003', 2000, 70.00, false),
+
+  -- Prawns (generic)
+  ('00000000-0000-4000-d000-000000000011', '00000000-0000-4000-b000-000000000001', 0, 100.00, true),
+  ('00000000-0000-4000-d000-000000000011', '00000000-0000-4000-b000-000000000006', 2500, 55.00, false),
+
+  -- Barracuda
+  ('00000000-0000-4000-d000-000000000012', '00000000-0000-4000-b000-000000000001', 0, 100.00, false),
+  ('00000000-0000-4000-d000-000000000012', '00000000-0000-4000-b000-000000000002', 2000, 80.00, true),
+  ('00000000-0000-4000-d000-000000000012', '00000000-0000-4000-b000-000000000003', 2500, 72.00, false),
+
+  -- Shark (generic)
+  ('00000000-0000-4000-d000-000000000013', '00000000-0000-4000-b000-000000000002', 1500, 80.00, true),
+  ('00000000-0000-4000-d000-000000000013', '00000000-0000-4000-b000-000000000003', 2000, 72.00, false),
+
+  -- Indian Mackerel
+  ('00000000-0000-4000-d000-000000000014', '00000000-0000-4000-b000-000000000001', 0, 100.00, true),
+  ('00000000-0000-4000-d000-000000000014', '00000000-0000-4000-b000-000000000002', 1000, 84.00, false),
+
+  -- Sardine
+  ('00000000-0000-4000-d000-000000000015', '00000000-0000-4000-b000-000000000001', 0, 100.00, true),
+  ('00000000-0000-4000-d000-000000000015', '00000000-0000-4000-b000-000000000002', 1000, 85.00, false),
+
+  -- Squid (kadamba)
+  ('00000000-0000-4000-d000-000000000016', '00000000-0000-4000-b000-000000000002', 1500, 70.00, true),
+
+  -- Crab (generic)
+  ('00000000-0000-4000-d000-000000000017', '00000000-0000-4000-b000-000000000001', 0, 100.00, true),
+  ('00000000-0000-4000-d000-000000000017', '00000000-0000-4000-b000-000000000002', 2000, 88.00, false),
+
+  -- Tuna: steaks, curry cut
+  ('00000000-0000-4000-d000-000000000018', '00000000-0000-4000-b000-000000000003', 2000, 75.00, false),
+  ('00000000-0000-4000-d000-000000000018', '00000000-0000-4000-b000-000000000004', 2500, 70.00, true),
+
+  -- Pearl Spot
+  ('00000000-0000-4000-d000-000000000019', '00000000-0000-4000-b000-000000000001', 0, 100.00, false),
+  ('00000000-0000-4000-d000-000000000019', '00000000-0000-4000-b000-000000000002', 1500, 78.00, true);
+
+insert into public.product_variants (
+  product_id, label, pack_weight_g, price_paise, cleaning_charge_paise,
+  estimated_net_weight_min_g, estimated_net_weight_max_g, sort_order
+)
+values
+  -- Anchovy — synthetic ₹ per pack
+  ('00000000-0000-4000-d000-000000000009', '500 g pack', 500,  9000, 0, 420, 480, 1),
+
+  -- Silver Pomfret
+  ('00000000-0000-4000-d000-000000000010', '500 g pack', 500, 40000, 0, 330, 380, 1),
+
+  -- Prawns (generic)
+  ('00000000-0000-4000-d000-000000000011', '500 g pack', 500, 25000, 0, 300, 350, 1),
+
+  -- Barracuda
+  ('00000000-0000-4000-d000-000000000012', '500 g pack', 500, 17500, 0, 350, 400, 1),
+  ('00000000-0000-4000-d000-000000000012', '1 kg pack', 1000, 35000, 0, 700, 800, 2),
+
+  -- Shark (generic)
+  ('00000000-0000-4000-d000-000000000013', '500 g pack', 500, 15000, 0, 330, 390, 1),
+
+  -- Indian Mackerel
+  ('00000000-0000-4000-d000-000000000014', '500 g pack', 500, 12000, 0, 400, 450, 1),
+
+  -- Sardine
+  ('00000000-0000-4000-d000-000000000015', '500 g pack', 500,  7500, 0, 420, 470, 1),
+
+  -- Squid (kadamba)
+  ('00000000-0000-4000-d000-000000000016', '500 g pack', 500, 19000, 0, 340, 380, 1),
+
+  -- Crab (generic)
+  ('00000000-0000-4000-d000-000000000017', '1 kg pack', 1000, 45000, 0, 600, 720, 1),
+
+  -- Tuna
+  ('00000000-0000-4000-d000-000000000018', '500 g pack', 500, 19000, 0, 350, 400, 1),
+  ('00000000-0000-4000-d000-000000000018', '1 kg pack', 1000, 38000, 0, 700, 800, 2),
+
+  -- Pearl Spot
+  ('00000000-0000-4000-d000-000000000019', '500 g pack', 500, 37500, 0, 190, 220, 1);
+
+-- ---------------------------------------------------------------------------
 -- A seeded combo, to exercise and demonstrate component-level stock
 -- deduction out of the box (see 20261206000200_combos.sql). It draws real
 -- stock from three already-seeded products' own pools — no separate
@@ -438,6 +598,52 @@ select public.receive_inventory(
 select public.receive_inventory(
   '00000000-0000-4000-d000-000000000001'::uuid, 10000, 102000,
   'Synthetic supplier · Ennore', null, null, 'Second seed batch, higher cost'
+);
+
+-- Opening stock for the additional species above.
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000009'::uuid, 10000, 14000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000010'::uuid, 12000, 68000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000011'::uuid, 9000, 38000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000012'::uuid, 11000, 26000,
+  'Synthetic supplier · Royapuram', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000013'::uuid, 11000, 24000,
+  'Synthetic supplier · Royapuram', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000014'::uuid, 9000, 16000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000015'::uuid, 9000, 10000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000016'::uuid, 8000, 22000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000017'::uuid, 10000, 32000,
+  'Synthetic supplier · Pulicat', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000018'::uuid, 12000, 30000,
+  'Synthetic supplier · Kasimedu', null, null, 'Seed batch'
+);
+select public.receive_inventory(
+  '00000000-0000-4000-d000-000000000019'::uuid, 7000, 42000,
+  'Synthetic supplier · Pulicat', null, null, 'Seed batch'
 );
 
 -- ---------------------------------------------------------------------------

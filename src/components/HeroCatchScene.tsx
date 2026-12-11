@@ -277,7 +277,7 @@ export default function HeroCatchScene() {
               scroll frame of the pinned hero, and re-rasterising a large blur
               each frame was the main source of scroll jank there. */}
           <div
-            className="absolute inset-0 scale-150 bg-[radial-gradient(closest-side,rgba(248,245,238,0.5),rgba(248,245,238,0.25)_55%,transparent)]"
+            className="absolute inset-0 scale-125 bg-[radial-gradient(closest-side,rgba(248,245,238,0.28),rgba(248,245,238,0.12)_55%,transparent)] mix-blend-soft-light"
             aria-hidden="true"
           />
           <div className="relative aspect-[2172/724] w-full">
