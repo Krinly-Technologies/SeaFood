@@ -182,7 +182,7 @@ describe("Phase 2 commerce: cancellation restores stock and slot capacity", () =
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
       await admin.client.rpc("admin_update_order_status", {
         p_order_id: order.order_id,
-        p_status: "preparing",
+        p_status: "ready_for_dispatch",
       });
 
       const { error } = await customer.client.rpc("cancel_order", { p_order_id: order.order_id });
@@ -266,7 +266,7 @@ describe("Phase 2 commerce: admin order status progression", () => {
 
       const admin = await signIn(SEEDED.admin.email, SEEDED.admin.password);
 
-      for (const status of ["preparing", "ready_for_dispatch", "dispatched"]) {
+      for (const status of ["ready_for_dispatch", "dispatched"]) {
         const { error } = await admin.client.rpc("admin_update_order_status", {
           p_order_id: order.order_id,
           p_status: status,
@@ -326,7 +326,7 @@ describe("Phase 2 commerce: admin order status progression", () => {
 
       const { error } = await customer.client.rpc("admin_update_order_status", {
         p_order_id: order.order_id,
-        p_status: "preparing",
+        p_status: "ready_for_dispatch",
       });
 
       expect(error).not.toBeNull();

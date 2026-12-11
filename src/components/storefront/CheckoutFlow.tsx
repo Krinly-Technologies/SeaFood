@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -45,10 +44,14 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clear);
 
-  const [step, setStep] = useState<Step>("address");
   const [addresses, setAddresses] = useState<SavedAddress[]>(existingAddresses.map(toSavedAddress));
   const [addingNew, setAddingNew] = useState(existingAddresses.length === 0);
   const [selected, setSelected] = useState<SavedAddress | null>(addresses[0] ?? null);
+  // A returning customer with one deliverable saved address shouldn't have
+  // to tap "Next" just to confirm a choice already made for them — land
+  // straight on the slot step. A new customer, or one whose saved address
+  // can't be delivered to, still starts at the address step.
+  const [step, setStep] = useState<Step>(addresses[0]?.zoneId ? "slot" : "address");
 
   const [slots, setSlots] = useState<SlotOption[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -255,8 +258,10 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
                     checked={selected?.id === addr.id}
                     onChange={() => {
                       setSelected(addr);
-                      setStep("address");
                       setSelectedSlotId(null);
+                      // Picking an address is itself a forward action — no
+                      // separate "Next" tap needed when it's deliverable.
+                      setStep(addr.zoneId ? "slot" : "address");
                     }}
                     className="mt-1"
                   />
@@ -294,18 +299,10 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
                 setAddresses((prev) => [address, ...prev]);
                 setSelected(address);
                 setAddingNew(false);
+                // Saving a deliverable address is also a forward action.
+                setStep(address.zoneId ? "slot" : "address");
               }}
             />
-          )}
-
-          {/* Shown only while this is the current step: once the customer has
-              moved on, a lingering greyed-out "Next" just looked broken.
-              Picking a different address returns them here and it reappears. */}
-          {selected?.zoneId && step === "address" && (
-            <Button className="mt-4 w-full sm:w-auto" onClick={() => setStep("slot")}>
-              Next: Delivery slot
-              <ArrowRight aria-hidden />
-            </Button>
           )}
         </section>
 
@@ -319,14 +316,13 @@ export default function CheckoutFlow({ existingAddresses }: { existingAddresses:
               <SlotPicker
                 slots={slots}
                 selectedSlotId={selectedSlotId}
-                onSelect={(id) => setSelectedSlotId(id)}
+                onSelect={(id) => {
+                  setSelectedSlotId(id);
+                  // Picking a slot is itself a forward action — straight to
+                  // review instead of a separate "Next" tap.
+                  setStep("review");
+                }}
               />
-            )}
-            {selectedSlotId && step === "slot" && (
-              <Button className="mt-4 w-full sm:w-auto" onClick={() => setStep("review")}>
-                Next: Review order
-                <ArrowRight aria-hidden />
-              </Button>
             )}
           </section>
         )}

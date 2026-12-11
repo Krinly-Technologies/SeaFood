@@ -76,13 +76,14 @@ async function advanceToReadyForDispatch(
   adminClient: Awaited<ReturnType<typeof signIn>>["client"],
   orderId: string,
 ) {
-  for (const status of ["preparing", "ready_for_dispatch"]) {
-    const { error } = await adminClient.rpc("admin_update_order_status", {
-      p_order_id: orderId,
-      p_status: status,
-    });
-    if (error) throw error;
-  }
+  // confirmed -> ready_for_dispatch is a single step since
+  // 20261211000100_skip_preparing_step.sql removed the intermediate
+  // "preparing" click.
+  const { error } = await adminClient.rpc("admin_update_order_status", {
+    p_order_id: orderId,
+    p_status: "ready_for_dispatch",
+  });
+  if (error) throw error;
 }
 
 describe("Phase 3 dispatch: rider assignment", () => {

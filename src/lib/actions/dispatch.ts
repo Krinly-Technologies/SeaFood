@@ -27,18 +27,32 @@ export async function adminIssueDeliveryPinAction(
   if (!orderId) return { ok: false, message: "Order not found." };
 
   const supabase = await createClient();
-  // issue_delivery_pin (Phase 1) returns the plaintext exactly once, to the
-  // issuing admin, who reads it out to the customer over a call or the
-  // existing WhatsApp click-to-chat — there is no SMS/push delivery of it,
-  // by design (CLAUDE.md: "no paid infrastructure").
-  const { data: pin, error } = await supabase.rpc("issue_delivery_pin", {
+  // issue_delivery_pin returns the plaintext, but the admin never reads it —
+  // it's deliberately discarded below. The customer sees it in-app via
+  // get_my_delivery_pin (20261209000500_customer_visible_delivery_pin.sql),
+  // and the rider verifies it against the hash via rider_confirm_delivery.
+  // No one types this value into a chat message or reads it over a call.
+  const { error } = await supabase.rpc("issue_delivery_pin", {
     p_order_id: orderId,
   });
 
   if (error) return databaseErrorToFormState(error, "adminIssueDeliveryPinAction");
 
+  const { data: order } = await supabase
+    .from("orders")
+    .select("order_number, customer_profile_id")
+    .eq("id", orderId)
+    .maybeSingle();
+
+  if (order?.customer_profile_id) {
+    void sendPushToProfile(order.customer_profile_id, {
+      title: "New delivery PIN",
+      body: `A new PIN was generated for order ${order.order_number}. Check your order page.`,
+    });
+  }
+
   revalidatePath(`/admin/orders/${orderId}`);
-  return { ok: true, message: `PIN: ${pin} — share this with the customer now. It will not be shown again.` };
+  return { ok: true, message: "New PIN generated and sent to the customer's order page." };
 }
 
 export async function adminAssignRiderAction(_state: FormState, formData: FormData): Promise<FormState> {

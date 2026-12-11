@@ -37,8 +37,12 @@ export const metadata: Metadata = { title: "Order" };
 // dispatched -> delivered is intentionally absent: that step is PIN-verified
 // (rider_confirm_delivery) or an audited admin exception below, never this
 // generic advance button — see admin_update_order_status's Phase 3 header.
+//
+// "preparing" is skipped: confirmed goes straight to ready_for_dispatch in
+// one click (20261211000100_skip_preparing_step.sql). The "preparing" entry
+// below only covers an order already stuck there from before that change.
 const NEXT_LABEL: Record<string, string> = {
-  confirmed: "Start preparing",
+  confirmed: "Mark ready for dispatch",
   preparing: "Mark ready for dispatch",
   ready_for_dispatch: "Mark dispatched",
 };
