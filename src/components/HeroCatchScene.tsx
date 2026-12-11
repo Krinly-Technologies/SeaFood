@@ -146,7 +146,7 @@ export default function HeroCatchScene() {
     <section
       id="home"
       ref={sectionRef}
-      className="relative h-dvh w-full overflow-hidden bg-ivory"
+      className="relative z-0 h-dvh w-full overflow-hidden bg-ivory"
     >
       {/* Ocean backdrop */}
       <Image

@@ -27,7 +27,7 @@ export default function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
+      className={`fixed inset-x-0 top-0 z-[60] transition-colors duration-500 ${
         scrolled || open
           ? "bg-ivory/90 shadow-[0_1px_0_rgba(16,60,70,0.08)] backdrop-blur-md"
           : "bg-transparent"
