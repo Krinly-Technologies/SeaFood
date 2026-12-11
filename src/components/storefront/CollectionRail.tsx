@@ -9,8 +9,9 @@ export default function CollectionRail({
   title?: string;
   subtitle?: string | null;
   products: ProductCardData[];
-  /** "navy" is opt-in, used only by the /shop grid — see CLAUDE.md on preserving the marketing site. */
-  theme?: "light" | "navy";
+  /** "navy" and "storefront" are opt-in, used only by the /shop grid — see
+   * CLAUDE.md on preserving the marketing site. */
+  theme?: "light" | "navy" | "storefront";
 }) {
   if (products.length === 0) return null;
   const navy = theme === "navy";

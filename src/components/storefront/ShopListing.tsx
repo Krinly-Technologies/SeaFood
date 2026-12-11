@@ -1,17 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ChevronDown, Clock3, MapPin, Search } from "lucide-react";
 
 import Footer from "@/components/Footer";
 import ShopNav from "@/components/storefront/ShopNav";
 import BannerCarousel from "@/components/storefront/BannerCarousel";
+import CategoryGrid from "@/components/storefront/CategoryGrid";
 import CollectionRail from "@/components/storefront/CollectionRail";
 import MobileBottomNav from "@/components/storefront/MobileBottomNav";
 import ProductCard from "@/components/storefront/ProductCard";
 import TrustBadges from "@/components/storefront/TrustBadges";
 import WhatsAppButton from "@/components/storefront/WhatsAppButton";
 import { EmptyState } from "@/components/ui/surfaces";
-import { resolveStorefrontImage } from "@/lib/format";
 import { listActiveBanners, listCollectionWithProducts } from "@/lib/services/merchandising";
 import { listStorefrontCategories, listStorefrontProducts } from "@/lib/services/storefront";
 import { SITE } from "@/lib/site";
@@ -48,10 +47,52 @@ export default async function ShopListing({
 
   return (
     <>
-      <ShopNav theme="navy" />
-      <main className="navy-texture min-h-[70vh] pb-20 lg:pb-0">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <ShopNav theme="storefront" />
+
+      {/* Delivery info bar — the store's own stated service area (see
+          SITE.address/deliveryRadiusKm in src/lib/site.ts); there's no
+          per-customer location picker to preserve here, so this links to the
+          real serviceability checker (/delivery-areas) instead of inventing
+          one. */}
+      <div className="border-b border-ink/10 bg-ink/[0.03]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 text-xs sm:px-6 sm:text-sm">
+          <Link href="/delivery-areas" className="flex min-w-0 items-center gap-1.5 text-ink/80">
+            <MapPin className="size-4 shrink-0 text-blue-600" />
+            <span className="truncate">
+              Deliver to <span className="font-semibold text-ink">{SITE.address.city}, {SITE.address.pincode}</span>
+            </span>
+            <ChevronDown className="size-3.5 shrink-0 text-ink/40" />
+          </Link>
+          <span className="flex shrink-0 items-center gap-1.5 font-medium text-blue-700">
+            <Clock3 className="size-3.5" />
+            Slot-based delivery
+          </span>
+        </div>
+      </div>
+
+      <main className="min-h-[70vh] bg-ivory-dim/40 pb-24 lg:pb-0">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
           {breadcrumb}
+
+          {isBrowsing && (
+            <h1 className="sr-only">{heading}</h1>
+          )}
+
+          <form
+            action="/shop"
+            id="search"
+            className="relative mb-5 flex items-center"
+          >
+            {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
+            <Search className="pointer-events-none absolute left-4 size-4 text-ink/40" />
+            <input
+              name="q"
+              defaultValue={search}
+              placeholder="Search fish, prawns, crab & more…"
+              autoFocus={focusSearch}
+              className="h-12 w-full rounded-full border border-ink/10 bg-white pl-11 pr-4 text-sm text-ink shadow-sm placeholder:text-ink/40 focus:border-blue-400 focus:outline-none"
+            />
+          </form>
 
           {isBrowsing && banners.length > 0 && (
             <div className="mb-6">
@@ -59,103 +100,81 @@ export default async function ShopListing({
             </div>
           )}
 
-          <div
-            id="search"
-            className="relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-navy-line bg-[url('/assets/textures/ocean-wave.webp')] bg-cover bg-center px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6"
-          >
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-navy-deep/80" />
-            <div className="relative">
-              <h1 className="font-display text-3xl text-navy-ivory">{heading}</h1>
-              <p className="mt-1 text-sm text-navy-muted">{subheading}</p>
-            </div>
-            <form action="/shop" className="relative flex w-full max-w-sm items-center gap-2 sm:w-auto">
-              {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-navy-muted" />
-                <input
-                  name="q"
-                  defaultValue={search}
-                  placeholder="Search fish, prawns, crab… / மீன் தேடு"
-                  autoFocus={focusSearch}
-                  className="h-10 w-full rounded-full border border-navy-line bg-white/5 pl-9 pr-3 text-sm text-navy-ivory placeholder:text-navy-muted focus:border-gold/50 focus:outline-none"
-                />
+          {!isBrowsing && (
+            <div className="mb-6">
+              <h2 className="font-display text-2xl text-ink">{heading}</h2>
+              <p className="mt-1 text-sm text-ink/60">{subheading}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  href="/shop"
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                    !categorySlug
+                      ? "bg-blue-600 text-white"
+                      : "border border-ink/15 bg-white text-ink/70 hover:border-ink/30"
+                  }`}
+                >
+                  All
+                </Link>
+                {categories.map((category) => (
+                  <Link
+                    key={category.id}
+                    href={`/shop/category/${category.slug}`}
+                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                      categorySlug === category.slug
+                        ? "bg-blue-600 text-white"
+                        : "border border-ink/15 bg-white text-ink/70 hover:border-ink/30"
+                    }`}
+                  >
+                    {category.name_en}
+                  </Link>
+                ))}
               </div>
-            </form>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link
-              href="/shop"
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                !categorySlug
-                  ? "bg-gold text-navy-deep shadow-[0_0_18px_-4px_rgba(182,138,59,0.6)]"
-                  : "border border-navy-line bg-white/5 text-navy-muted hover:bg-white/10"
-              }`}
-            >
-              All
-            </Link>
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/shop/category/${category.slug}`}
-                className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 text-sm font-medium transition ${
-                  categorySlug === category.slug
-                    ? "bg-gold text-navy-deep shadow-[0_0_18px_-4px_rgba(182,138,59,0.6)]"
-                    : "border border-navy-line bg-white/5 text-navy-muted hover:bg-white/10"
-                }`}
-              >
-                {category.image_path && (
-                  <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-white/10">
-                    <Image
-                      src={resolveStorefrontImage(category.image_path)}
-                      alt=""
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                    />
-                  </span>
-                )}
-                {category.name_en}
-              </Link>
-            ))}
-          </div>
-
-          {isBrowsing && freshCatch && freshCatch.products.length > 0 && (
-            <div className="mt-8">
-              <CollectionRail
-                title={freshCatch.title_en}
-                subtitle={freshCatch.subtitle}
-                products={freshCatch.products}
-                theme="navy"
-              />
-            </div>
-          )}
-
-          {isBrowsing && bestsellers && bestsellers.products.length > 0 && (
-            <div className="mt-8">
-              <CollectionRail
-                title={bestsellers.title_en}
-                subtitle={bestsellers.subtitle}
-                products={bestsellers.products}
-                theme="navy"
-              />
             </div>
           )}
 
           {isBrowsing && (
-            <div className="mt-8">
-              <TrustBadges theme="navy" />
+            <div className="mb-8">
+              <TrustBadges theme="storefront" />
             </div>
           )}
 
-          <div className="mt-8">
+          {isBrowsing && (
+            <div className="mb-8">
+              <h2 className="mb-3 font-display text-xl text-ink sm:text-2xl">Shop by Category</h2>
+              <CategoryGrid categories={categories} />
+            </div>
+          )}
+
+          <div>
+            {isBrowsing && freshCatch && freshCatch.products.length > 0 && (
+              <div className="mb-8">
+                <CollectionRail
+                  title={freshCatch.title_en}
+                  subtitle={freshCatch.subtitle}
+                  products={freshCatch.products}
+                  theme="storefront"
+                />
+              </div>
+            )}
+
+            {isBrowsing && bestsellers && bestsellers.products.length > 0 && (
+              <div className="mb-8">
+                <CollectionRail
+                  title={bestsellers.title_en}
+                  subtitle={bestsellers.subtitle}
+                  products={bestsellers.products}
+                  theme="storefront"
+                />
+              </div>
+            )}
+
             {isBrowsing && (
-              <h2 className="mb-4 font-display text-xl text-navy-ivory sm:text-2xl">
+              <h2 className="mb-4 font-display text-xl text-ink sm:text-2xl">
                 All of today&apos;s catch
               </h2>
             )}
             {products.length === 0 ? (
-              <div className="rounded-2xl border border-navy-line bg-white/[0.03] [&_p]:text-navy-ivory">
+              <div className="rounded-2xl border border-ink/10 bg-white">
                 <EmptyState
                   title="Nothing matches right now"
                   description="Try another search term, or check back — the catch changes daily."
@@ -168,7 +187,7 @@ export default async function ShopListing({
                   <ProductCard
                     key={product.id}
                     product={product}
-                    theme="navy"
+                    theme="storefront"
                     priority={index < 4}
                   />
                 ))}
@@ -177,8 +196,10 @@ export default async function ShopListing({
           </div>
         </div>
       </main>
-      <Footer />
-      <MobileBottomNav theme="navy" />
+      <div className="hidden lg:block">
+        <Footer />
+      </div>
+      <MobileBottomNav theme="storefront" />
       <WhatsAppButton phone={SITE.phoneHref.replace("tel:", "")} />
     </>
   );

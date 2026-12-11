@@ -5,15 +5,68 @@ import { ShoppingBasket, UserRound } from "lucide-react";
 import { CartButton } from "@/components/storefront/CartDrawer";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { getSessionUser } from "@/lib/auth/dal";
+import { SITE } from "@/lib/site";
 
 export default async function ShopNav({
   theme = "light",
 }: {
-  /** "navy" is opt-in, used only on /shop — see CLAUDE.md on preserving the marketing site. */
-  theme?: "light" | "navy";
+  /** "navy" and "storefront" are opt-in, used only on /shop — see CLAUDE.md
+   * on preserving the marketing site. "storefront" is the premium light
+   * catalogue redesign: a compact navy header over a white page. */
+  theme?: "light" | "navy" | "storefront";
 } = {}) {
   const user = await getSessionUser();
   const navy = theme === "navy";
+  const storefront = theme === "storefront";
+
+  if (storefront) {
+    return (
+      <header className="sticky top-0 z-50 bg-navy">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image
+              src="/assets/brand/logo.jpeg"
+              alt={`${SITE.name} logo`}
+              width={38}
+              height={38}
+              className="h-9 w-9 rounded-full object-cover ring-1 ring-white/15"
+            />
+            <span className="leading-tight">
+              <span className="block font-display text-base font-semibold text-white">
+                {SITE.name}
+              </span>
+              <span className="block text-xs text-navy-muted">
+                Fresh Seafood, {SITE.address.city}
+              </span>
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-1">
+            <InstallAppButton theme="navy" />
+            {user ? (
+              <Link
+                href="/account"
+                className="flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-white/90 hover:bg-white/10 sm:px-3"
+              >
+                <UserRound className="size-5" />
+                <span className="hidden sm:inline">{user.fullName?.split(" ")[0] ?? "Account"}</span>
+              </Link>
+            ) : (
+              <Link
+                href="/login?next=/shop"
+                className="flex h-10 items-center rounded-full px-2.5 text-sm font-medium text-white/90 hover:bg-white/10 sm:px-3"
+              >
+                Sign in
+              </Link>
+            )}
+            <span className="text-white/90">
+              <CartButton />
+            </span>
+          </div>
+        </nav>
+      </header>
+    );
+  }
 
   return (
     <header
