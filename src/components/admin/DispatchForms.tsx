@@ -25,14 +25,14 @@ export function AssignRiderForm({
   const [state, formAction] = useActionState(adminAssignRiderAction, undefined);
 
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="order_id" value={orderId} />
       <input type="hidden" name="slot_id" value={slotId} />
       <select
         name="rider_profile_id"
         defaultValue={suggestedRiderProfileId ?? ""}
         required
-        className="h-8 rounded-lg border border-line-strong bg-surface px-2 text-xs focus:border-ink focus:outline-none"
+        className="h-8 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2 text-xs focus:border-ink focus:outline-none sm:flex-none"
       >
         <option value="" disabled>
           Choose rider

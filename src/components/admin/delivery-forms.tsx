@@ -552,11 +552,21 @@ export function StoreProfileForm({
           <Input name="address_line" defaultValue={initial?.address_line ?? ""} />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="City" htmlFor="city" errors={state?.fieldErrors?.city}>
+        <div className="grid grid-cols-2 gap-4 sm:col-span-2 sm:grid-cols-4">
+          <Field
+            label="City"
+            htmlFor="city"
+            errors={state?.fieldErrors?.city}
+            className="col-span-1 sm:col-span-2"
+          >
             <Input name="city" defaultValue={initial?.city ?? "Chennai"} />
           </Field>
-          <Field label="Pincode" htmlFor="pincode" errors={state?.fieldErrors?.pincode}>
+          <Field
+            label="Pincode"
+            htmlFor="pincode"
+            errors={state?.fieldErrors?.pincode}
+            className="col-span-1 sm:col-span-2"
+          >
             <Input name="pincode" defaultValue={initial?.pincode ?? ""} inputMode="numeric" />
           </Field>
         </div>
