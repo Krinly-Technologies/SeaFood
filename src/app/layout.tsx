@@ -70,9 +70,6 @@ export const metadata: Metadata = {
     description: SITE.description,
     images: ["/assets/fish-animation/backgrounds/hero.png"],
   },
-  icons: {
-    icon: "/assets/brand/logo.jpeg",
-  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

@@ -36,7 +36,7 @@ export function organizationJsonLd() {
     // unexplained brands. See SITE's own comment in src/lib/site.ts.
     alternateName: SITE.historicalName,
     url: SITE.url,
-    logo: `${SITE.url}/assets/brand/logo.jpeg`,
+    logo: `${SITE.url}/assets/brand/icon-512.png`,
     founder: { "@type": "Person", name: SITE.founder },
     contactPoint: {
       "@type": "ContactPoint",
